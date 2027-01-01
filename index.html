@@ -1,0 +1,3120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قواعد لعبة الحياة — الأداة العملية التفاعلية</title>
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="لعبة الحياة" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --info: #0284c7;
+      --info-soft: #e0f2fe;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, "Arabic Typesetting", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--success-soft);
+      color: #166534;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+    }
+    .dot-green {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--success); display: inline-block;
+    }
+    .unsaved-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .unsaved-badge.show { display: inline-flex; align-items: center; gap: 4px; }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    button:hover { background: var(--surface-2); border-color: #cbd5e1; }
+    .btn-primary {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-danger {
+      background: var(--danger-soft); color: var(--danger); border-color: #fecaca;
+    }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-accent {
+      background: var(--accent-soft); color: #92400e; border-color: #fde68a;
+    }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+    .btn-xs { padding: 2px 6px; font-size: 11px; border-radius: 6px; }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      border-top: 1px solid #f1f5f9;
+    }
+    .tab-btn {
+      border: none;
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .tab-btn:hover { background: #f8fafc; color: var(--text); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background: transparent;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1280px;
+      width: 100%;
+      margin: 18px auto 40px;
+      padding: 0 16px;
+      flex: 1;
+    }
+    .panel { display: none; animation: fadeIn 0.2s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grid */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .card-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Inputs */
+    input[type="text"], input[type="date"], input[type="number"], input[type="time"], select, textarea {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+    textarea { resize: vertical; min-height: 70px; }
+    label { font-size: 12.5px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+
+    .inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .inline-form > .grow { flex: 1; min-width: 170px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .badge-d1 { background: #e0f2fe; color: #075985; }
+    .badge-d2 { background: #ccfbf1; color: #115e59; }
+    .badge-d3 { background: #fef3c7; color: #92400e; }
+    .badge-green { background: var(--success-soft); color: #166534; }
+    .badge-orange { background: var(--accent-soft); color: #92400e; }
+    .badge-red { background: var(--danger-soft); color: #991b1b; }
+
+    /* Progress bar */
+    .progress-wrap {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      width: 100%;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0f766e, #14b8a6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Callout / Tip */
+    .callout {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-right: 4px solid var(--primary);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      color: #134e4a;
+      margin-bottom: 14px;
+    }
+    .callout-amber {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-right: 4px solid var(--accent);
+      color: #78350f;
+    }
+    .callout-red {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-right: 4px solid var(--danger);
+      color: #7f1d1d;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #0f766e 0%, #0e7490 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hero h1 { font-size: 22px; margin-bottom: 6px; }
+    .hero p { font-size: 14px; opacity: 0.94; max-width: 720px; }
+    .hero-stats {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-stat {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 12px;
+      padding: 10px 16px;
+      text-align: center;
+      min-width: 96px;
+    }
+    .hero-stat .num { font-size: 22px; font-weight: 800; line-height: 1.2; }
+    .hero-stat .lbl { font-size: 11.5px; opacity: 0.9; }
+
+    /* Workshop Axes Cards */
+    .axis-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .axis-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .axis-card.done { background: #f0fdfa; border-color: #5eead4; }
+    .axis-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .axis-num {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: #f1f5f9; color: var(--text); font-weight: 800; font-size: 12.5px;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .axis-card.done .axis-num { background: var(--primary); color: #fff; }
+
+    /* Lists inside columns */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .score-input { width: 58px !important; text-align: center; padding: 3px 4px !important; font-weight: 700; }
+
+    /* Ikigai SVG */
+    .svg-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .svg-box svg { max-width: 100%; height: auto; }
+
+    /* Wheel Sliders */
+    .dim-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-2);
+    }
+    .dim-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Eisenhower Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 720px) { .matrix-grid { grid-template-columns: 1fr; } }
+    .quad {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      min-height: 170px;
+      background: var(--surface);
+    }
+    .quad-A { border-color: #fca5a5; background: #fef2f2; }
+    .quad-B { border-color: #5eead4; background: #f0fdfa; }
+    .quad-C { border-color: #fcd34d; background: #fffbeb; }
+    .quad-D { border-color: #cbd5e1; background: #f8fafc; }
+    .quad-title { font-size: 14px; font-weight: 800; margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+    .quad-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+
+    /* Vision Board */
+    .vision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .vision-tile {
+      border-radius: 12px;
+      padding: 16px 12px;
+      color: #fff;
+      text-align: center;
+      position: relative;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+    .vision-tile .emoji { font-size: 32px; }
+    .vision-tile .v-title { font-weight: 700; font-size: 14px; }
+    .vision-tile .v-cat { font-size: 11px; opacity: 0.9; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 999px; }
+    .vision-del {
+      position: absolute; top: 6px; left: 6px;
+      background: rgba(0,0,0,0.25); color: #fff; border: none;
+      width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 12px;
+    }
+    .vision-del:hover { background: rgba(0,0,0,0.45); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; width: 100%; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: right; }
+    th { background: #f1f5f9; font-weight: 700; color: var(--text); white-space: nowrap; }
+
+    /* Habit Tracker Grid */
+    .habit-table th, .habit-table td { text-align: center; padding: 4px; font-size: 11.5px; }
+    .habit-table td.habit-name-cell { text-align: right; min-width: 170px; padding: 6px 8px; font-weight: 600; }
+    .h-cell {
+      width: 24px; height: 24px; border-radius: 5px; border: 1px solid #cbd5e1;
+      background: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; padding: 0;
+    }
+    .h-cell.done { background: var(--success); border-color: var(--success); color: #fff; }
+    .h-cell.miss { background: var(--danger-soft); border-color: #f87171; color: var(--danger); }
+
+    /* Kanban */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 960px) { .kanban-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .kanban-grid { grid-template-columns: 1fr; } }
+    .k-col {
+      background: #f1f5f9;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      min-height: 220px;
+      border: 1px solid var(--border);
+    }
+    .k-head { font-weight: 800; font-size: 13.5px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .k-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px;
+      margin-bottom: 8px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.04);
+      font-size: 13px;
+    }
+
+    /* Timer */
+    .timer-display {
+      font-size: 46px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+
+    /* Toast & Modal */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: var(--radius); padding: 20px; max-width: 440px; width: 100%;
+      box-shadow: var(--shadow-md);
+    }
+
+    /* External Links list */
+    .link-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 10px; border-radius: 8px; background: var(--info-soft); color: #075985;
+      text-decoration: none; font-size: 12.5px; font-weight: 600; border: 1px solid #bae6fd;
+    }
+    .link-chip:hover { background: #bae6fd; }
+
+    /* Intro Page */
+    .intro-quote {
+      background: linear-gradient(135deg, #f0fdfa, #ecfeff);
+      border: 1px solid #99f6e4;
+      border-right: 5px solid var(--primary);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #134e4a;
+      margin: 14px 0;
+    }
+    .day-section {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .day-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #f1f5f9;
+    }
+    .day-title { font-size: 17px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .topic-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .topic-block h4 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .topic-block p, .topic-block li {
+      font-size: 13.5px;
+      color: #1e293b;
+      line-height: 1.7;
+    }
+    .topic-block ul { padding-right: 20px; margin-top: 4px; }
+    .topic-block li { margin-bottom: 3px; }
+    .intro-cta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Print Styling */
+    @media print {
+      .topbar, .no-print, .toast { display: none !important; }
+      body { background: #fff; }
+      .panel { display: block !important; }
+      .panel:not(.print-active) { display: none !important; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">ق</div>
+        <div>
+          <div class="brand-title">قواعد لعبة الحياة — الأداة التفاعلية</div>
+          <div class="brand-sub">ورشة م. علي التاي (قناة نفير) · تطبيق عملي لليوم ١، ٢، ٣</div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="privacy-pill" id="saveStatusPill" title="بياناتك محفوظة تلقائيًا داخل متصفح جهازك بدون إرسال أي شيء للإنترنت">
+          <span class="dot-green"></span>
+          ٠ إنترنت · محفوظ تلقائيًا محليًا
+        </span>
+        <span id="unsavedBadge" class="unsaved-badge">● تغييرات غير محفوظة</span>
+      </div>
+
+      <div class="top-actions">
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+        <button id="btnOpenFile" type="button" title="فتح ملف بيانات JSON محفوظ مسبقًا">📂 استعادة نسخة</button>
+        <button id="btnSaveFile" type="button" class="btn-primary" title="حفظ البيانات إلى ملف JSON على جهازك">💾 حفظ الآن</button>
+        <button id="btnInstallApp" type="button" class="btn-accent" style="display:none" title="تثبيت التطبيق على شاشة جهازك">📲 تثبيت التطبيق</button>
+        <button id="btnDownloadBackup" type="button" title="تنزيل نسخة احتياطية بصيغة JSON">⬇️ نسخة احتياطية</button>
+        <button id="btnResetData" type="button" class="btn-danger" title="إعادة ضبط النموذج الافتراضي">↺ ضبط</button>
+      </div>
+    </div>
+
+    <nav class="nav-bar" role="tablist">
+      <button class="tab-btn active" data-tab="intro" role="tab">📖 مقدمة وشرح الورشة</button>
+      <button class="tab-btn" data-tab="map" role="tab">🗺️ خريطة الورشة (١٣ محورًا)</button>
+      <button class="tab-btn" data-tab="ikigai" role="tab">🧭 البوصلة (إيكيغاي)</button>
+      <button class="tab-btn" data-tab="wheel" role="tab">⚖️ عجلة التوازن</button>
+      <button class="tab-btn" data-tab="plan" role="tab">🎯 الخطة ولوحة الأحلام</button>
+      <button class="tab-btn" data-tab="priorities" role="tab">🗂️ الأولويات و GTD</button>
+      <button class="tab-btn" data-tab="day" role="tab">⏱️ تقسيم اليوم والتركيز</button>
+      <button class="tab-btn" data-tab="habits" role="tab">✅ العادات وكانبان</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= TAB 1: WORKSHOP MAP ================= -->
+    <!-- ================= TAB 0: COMPREHENSIVE INTRO ================= -->
+    <section id="tab-intro" class="panel active print-active">
+      <div class="hero">
+        <div>
+          <h1>مقدمة شاملة: كل ما تحدث عنه الباشمهندس علي التاي</h1>
+          <p>
+            ورشة <strong>«قواعد لعبة الحياة: كيف أكتب خطة شخصية بسيطة وعملية»</strong> عبر قناة <strong>Nafir | نفير</strong>،
+            قدّمها المهندس المدني <strong>علي التاي</strong> (خبرة تتجاوز ١١ عامًا في إدارة المشاريع، التخطيط، الجدولة، وأنظمة المتابعة).
+            هذه الصفحة تلخّص لك كل ما شرحه عبر الأيام الثلاثة: الأفكار، الأمثلة، القصص، والتمارين خطوة بخطوة قبل أن تنتقل للتطبيق العملي داخل بقية التبويبات.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="num">٣</div>
+            <div class="lbl">أيام تدريبية</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num">١٣</div>
+            <div class="lbl">محورًا عمليًا</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num">~٦</div>
+            <div class="lbl">ساعات محتوى</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">🎯 الفكرة الجوهرية للورشة (لماذا «قواعد لعبة الحياة»؟)</div>
+        <p style="font-size:14px;color:#1e293b;margin-bottom:8px;">
+          يشبّه الباشمهندس الحياة بأنها <strong>لعبة لها قواعد</strong>؛ من يعرف قواعدها يخطط بهدوء ويتحرك بوضوح، ومن يجهلها يتشتت بين الطوارئ والمجاملات وضغوط اليوم.
+          الهدف ليس كتابة خطة مثالية معقدة تبقى في الدرج، بل بناء <strong>خطة شخصية بسيطة وعملية</strong> يمكنك متابعتها يوميًا وأسبوعيًا دون أن تحرق طاقتك.
+        </p>
+        <div class="intro-quote">
+          «نحن لا نرتقي إلى مستوى أهدافنا، بل نهبط إلى مستوى أنظمتنا وعاداتنا.» — جيمس كلير (استشهد به الباشمهندس في صميم الورشة)
+        </div>
+        <div class="grid-3">
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>اليوم الأول · النظري (~ساعتان)</h4>
+            <p>تحديد البوصلة الشخصية، تشخيص الواقع الحالي عبر عجلة التوازن، وفهم أساسيات كتابة الأهداف (OKR).</p>
+          </div>
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>اليوم الثاني · العملي ١ (~٢ ساعة و١١ د)</h4>
+            <p>تطبيق تمرين إيكيغاي، تحليل العجلة بالألوان، بناء الخطة السنوية المتدحرجة (٤×١٢ أسبوعًا)، والمهام الثابتة، ولوحة الأحلام.</p>
+          </div>
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>اليوم الثالث · العملي ٢ (~١ ساعة و٤٤ د)</h4>
+            <p>نظام العادات، مصفوفة أيزنهاور، نظام GTD، تقسيم اليوم (٢٤ ساعة)، التركيز وبومودورو، لوحة كانبان، والمساءلة.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 1 -->
+      <div class="day-section" style="border-top:4px solid #0284c7;">
+        <div class="day-header">
+          <div class="day-title"><span class="badge badge-d1">اليوم ١</span> الأساس النظري: البوصلة وتشخيص الواقع</div>
+          <button type="button" class="btn-sm" data-goto-tab="ikigai">انتقل لتطبيق البوصلة ←</button>
+        </div>
+
+        <div class="topic-block">
+          <h4>١. البوصلة — تحديد مجال الحياة (إيكيغاي / Ikigai)</h4>
+          <p>قبل أن تسأل «كيف أخطط؟»، يجب أن تعرف <strong>أين تتجه</strong>. شرح الباشمهندس نموذج <strong>إيكيغاي</strong> المكوّن من ٤ دوائر متقاطعة:</p>
+          <ul>
+            <li><strong>ماذا أحب؟</strong> (الأشياء التي تستمتع بها وتشعر معها بالطاقة).</li>
+            <li><strong>ماذا أجيد؟</strong> (المهارات التي تتقنها بالفعل أو لديك فيها قابلية عالية).</li>
+            <li><strong>ما الذي يمكن أن يُدفع لي فيه مال؟</strong> (خدمات أو وظائف يطلبها السوق).</li>
+            <li><strong>ماذا يحتاج العالم؟</strong> (العطاء، البذل، والإحسان بلا مقابل مادي).</li>
+          </ul>
+          <p style="margin-top:6px;">
+            وتنتج عن تلاقيها ٤ مساحات مهمة: (حب + إجادة = <strong>الشغف</strong>)، (إجادة + مال = <strong>الوظيفة/المهنة</strong>)،
+            (مال + عطاء = <strong>الخدمة المجتمعية</strong>)، (عطاء + حب = <strong>الرسالة</strong>)، والتقاء الأربعة معًا هو <strong>إيكيغاي (معنى الحياة)</strong>.
+          </p>
+          <p style="margin-top:6px;">
+            <strong>قصة الباشمهندس عن التطوع بالمهارة:</strong> شجّع على التطوع بما تحبه وتجيده حتى بلا مقابل، وضرب مثالًا حقيقيًا من تجربته حين قدّم دورة تدريبية تطوعية عن بُعد لمدة شهر واحد، وكانت سببًا مباشرًا في حصوله على فرصة عمل في جدة بعد ٣ إلى ٤ أشهر.
+          </p>
+        </div>
+
+        <div class="topic-block">
+          <h4>٢. عجلة التوازن (Wheel of Life) — تشبيه الـ GPS</h4>
+          <p>كما يحتاج نظام الـ GPS إلى معرفة <strong>موقعك الحالي</strong> قبل أن يرسم طريقك للوجهة، تحتاج أنت إلى تشخيص أبعاد حياتك الستة المترابطة:</p>
+          <ul>
+            <li><strong>الجانب الروحي:</strong> الصلة بالله، الصلاة، القرآن، الإحسان، والعطاء.</li>
+            <li><strong>النمو الشخصي والمعرفي والعملي:</strong> الشهادات، المهارات، التعلم، والتطور الوظيفي.</li>
+            <li><strong>الجانب المالي:</strong> الادخار، بناء احتياطي يكفي <strong>٦ إلى ١٢ شهرًا</strong> من الدخل/المصاريف الأساسية، وبناء الأصول والمشاريع.</li>
+            <li><strong>العلاقات:</strong> <strong>الوالدان على رأس الهرم</strong>، ثم الأسرة الصغيرة، العائلة الممتدة، الأقارب، والأصدقاء.</li>
+            <li><strong>الصحة:</strong> الجسدية والنفسية والذهنية، جودة النوم، الرياضة، وتقليل السكريات والأكل المعالج.</li>
+            <li><strong>الترويح والترفيه عن النفس:</strong> استراحة مقصودة لتجديد الطاقة ومنع الاحتراق.</li>
+          </ul>
+          <p style="margin-top:6px;"><strong>القاعدة الذهبية:</strong> الأبعاد كلها مترابطة؛ إهمال بُعد واحد (مثل الصحة أو النوم) يسحب بقية الأبعاد (العمل، المال، الروحانيات، العلاقات) إلى الأسفل.</p>
+        </div>
+
+        <div class="topic-block" style="margin-bottom:0;">
+          <h4>٣. تأطير الأهداف بنظام OKR</h4>
+          <p>نوّه الباشمهندس إلى أهمية صياغة الأهداف بوضوح بدل الأماني العامة، عبر ربط كل <strong>هدف (Objective)</strong> بـ <strong>نتائج رئيسية قابلة للقياس (Key Results)</strong> و<strong>مبادرات أو خطوات عملية (Initiatives)</strong> حتى تعرف بدقة هل تقدّمت فعلًا أم لا.</p>
+        </div>
+      </div>
+
+      <!-- DAY 2 -->
+      <div class="day-section" style="border-top:4px solid #0f766e;">
+        <div class="day-header">
+          <div class="day-title"><span class="badge badge-d2">اليوم ٢</span> التطبيق العملي (١): كتابة الخطة ولوحة الأحلام</div>
+          <button type="button" class="btn-sm" data-goto-tab="plan">انتقل لتبويب الخطة ←</button>
+        </div>
+
+        <div class="topic-block">
+          <h4>١. التمرين العملي لبوصلة إيكيغاي (جدول «نقاط التلاقي»)</h4>
+          <p>أفرغ كل الأفكار تحت الأعمدة الأربعة بلا تقييد، ثم أعطِ كل عنصر تقييمًا من <strong>١ إلى ١٠</strong>، ورتّب كل عمود من الأكبر إلى الأصغر، ثم خذ <strong>أعلى ٣ عناصر</strong> من كل عمود وضعها في شيت <strong>«نقاط التلاقي»</strong> لتكشف الخيط المشترك الذي يحدد اتجاه حياتك.</p>
+        </div>
+
+        <div class="topic-block">
+          <h4>٢. تحليل عجلة التوازن بالألوان</h4>
+          <p>بعد تقييم كل بُعد من ١٠، تُلوَّن النتائج لتسهيل القرار:
+            <span class="badge badge-green">أخضر (قوي/جيد)</span>
+            <span class="badge badge-orange">برتقالي (يحتاج تحسين)</span>
+            <span class="badge badge-red">أحمر (أولوية قصوى للتحسين)</span>.
+            ارفع البُعد الأضعف بالتدريج دون تطرف أو مبالغة تُضعف بقية الجوانب.
+          </p>
+        </div>
+
+        <div class="topic-block">
+          <h4>٣. الخطة الشخصية السنوية المبسطة (سنة متدحرجة × ٤ أرباع)</h4>
+          <ul>
+            <li><strong>الإطار الزمني:</strong> سنة كاملة متدحرجة تبدأ من <strong>أي تاريخ تختاره</strong> (لا يشترط ١ يناير)، وتُقسَّم إلى <strong>٤ أرباع × ١٢ أسبوعًا (٩٠ يومًا)</strong>.</li>
+            <li><strong>المراجعة:</strong> في نهاية كل ربع (١٢ أسبوعًا) تجري مراجعة وتضع <strong>خطة استعادة الأداء (Recovery Plan)</strong> لما تأخر.</li>
+            <li><strong>المكونات الأربعة داخل الخطة:</strong>
+              (أ) <strong>الأهداف التفصيلية</strong> مكتوبة بصيغة فعلية تبدأ بكلمة <strong>«محتاج...»</strong>،
+              (ب) <strong>العادات اليومية/الدورية</strong> المستخرجة من الأفعال المتكررة داخل أهدافك،
+              (ج) <strong>المهام اللازمة الثابتة</strong> وهي الالتزامات المؤرخة غير القابلة للتأجيل (مثل: الحج، تجديد جواز السفر/الإقامة، امتحانات شهادات مدفوعة مثل <strong>PMP / RMP / PSP</strong>، التطعيمات)،
+              (د) <strong>المستجدات والأفكار الطارئة</strong>.
+            </li>
+            <li><strong>قاعدة المرونة:</strong> لا تتوقع تنفيذًا مثاليًا 100%؛ تحقيق <strong>60% إلى 70%</strong> من خطتك يُعد إنجازًا قويًا وتقدمًا ممتازًا.</li>
+          </ul>
+        </div>
+
+        <div class="topic-block" style="margin-bottom:0;">
+          <h4>٤. لوحة الأحلام (Vision Board) ونظام التوجه الشبكي (RAS)</h4>
+          <p>يعالج الدماغ الصور أسرع بكثير من النصوص. عند وضع أهدافك كصور أمام عينيك ينشّط ذلك <strong>نظام التوجه الشبكي (Reticular Activating System)</strong> فتبدأ بملاحظة الفرص المرتبطة بها تلقائيًا (تشبيه السيارة: إذا قررت شراء سيارة فيراري حمراء فستراها فجأة في كل شارع!).
+            ينصح الباشمهندس بوضعها كخلفية هاتف، أو خلفية محادثة واتساب، أو خلفية حاسوب، أو طباعتها بحجم A3 لتراها يوميًا.</p>
+        </div>
+      </div>
+
+      <!-- DAY 3 -->
+      <div class="day-section" style="border-top:4px solid #d97706;">
+        <div class="day-header">
+          <div class="day-title"><span class="badge badge-d3">اليوم ٣</span> التطبيق العملي (٢): العادات، الأولويات، التركيز، والمتابعة</div>
+          <button type="button" class="btn-sm" data-goto-tab="habits">انتقل للعادات وكانبان ←</button>
+        </div>
+
+        <div class="topic-block">
+          <h4>١. نظام العادات الذرية ومتابعتها</h4>
+          <ul>
+            <li>العادة تشبه <strong>الطوبة الواحدة في الجدار</strong>؛ لا تحدق في حجم الجدار كله، بل ركّز على وضع طوبة اليوم بشكل صحيح.</li>
+            <li>التكرار يبني المسارات العصبية في الدماغ (أشار الباشمهندس إلى مراحل ٤٠ يومًا / ٩٠ يومًا / ٦ أشهر).</li>
+            <li><strong>قاعدة «لا تفوت يومين متتاليين» (Never Miss Twice):</strong> قد يفوتك يوم واحد لظرف طارئ، أما تفويت يومين متتاليين فيكسر السلسلة ويستدعي إجراء مساءلة/عقوبة متفق عليها.</li>
+            <li><strong>الأداة العملية:</strong> جدول شهري مطبوع (A3 أو A4) يُعلّق على الباب أو الخزانة، وتضع فيه علامة (✓) يوميًا وتصوّره وترسله مساءً لمجموعة أو شريك المساءلة.</li>
+          </ul>
+        </div>
+
+        <div class="topic-block">
+          <h4>٢. مصفوفة أيزنهاور (Eisenhower Matrix)</h4>
+          <p>تقسم المهام حسب <strong>الأهمية × الاستعجال</strong> إلى ٤ مربعات:</p>
+          <ul>
+            <li><strong>(أ) مهم وعاجل:</strong> افعله الآن (الدوام، الطوارئ).</li>
+            <li><strong>(ب) مهم وغير عاجل — المربع الأهم في حياتك:</strong> خصص له ساعاتك الذهبية لبناء مستقبلك؛ ٦ إلى ١٢ شهرًا من التركيز فيه تُحدث نقلة نوعية حقيقية.</li>
+            <li><strong>(ج) غير مهم وعاجل:</strong> فوّضه أو قلّصه قدر الإمكان.</li>
+            <li><strong>(د) غير مهم وغير عاجل:</strong> احذفه أو خصّصه بوعي كترفيه محدود بعد إنهاء المهام المهمة.</li>
+          </ul>
+        </div>
+
+        <div class="topic-block">
+          <h4>٣. نظام GTD (Getting Things Done) للمستجدات والأفكار</h4>
+          <p>للتعامل مع سيل الرسائل والاتصالات والأفكار العشوائية، اسأل سؤالًا واحدًا: <strong>هل هي قابلة للتنفيذ؟</strong></p>
+          <ul>
+            <li><strong>لا:</strong> احذفها (Trash)، أو احتضنها للمستقبل (Incubate)، أو أرشفها كمرجع (Archive).</li>
+            <li><strong>نعم:</strong> إذا كانت تستغرق <strong>≤ دقيقتين نفّذها فورًا (قاعدة الدقيقتين)</strong>. وإن كانت أطول: هل يمكن تفويضها؟ وإلا فجدولها في قائمة مهامك.</li>
+            <li><strong>نصيحة عملية:</strong> احتفظ بـ <strong>Sticky Notes أو دفتر صغير</strong> بجانبك لتفريغ الأفكار الطائرة؛ حتى فكرة أو فكرتين ذهبيتين من أصل ١٠٠ تستحق التدوين!</li>
+          </ul>
+        </div>
+
+        <div class="topic-block">
+          <h4>٤. تقسيم اليوم (٢٤ ساعة) ونظام التذكير</h4>
+          <p>ليست كل ساعات اليوم متساوية في الطاقة. اقترح الباشمهندس حماية كتلة صباحية ذهبية (مثال: <strong>٤:٠٠ ص – ٨:٠٠ ص</strong>) لـ <strong>المربع (ب)</strong> قبل الدوام: استيقاظ وأذكار، رياضة/ماء بارد، صلاة الفجر والورد القرآني، فطور، ثم ١–٢ ساعة مذاكرة عميقة أو تطوير ذاتي.
+            ولتجنب بقاء المهام في رأسك، استخدم أدوات بسيطة مثل: <strong>Microsoft To Do</strong>، <strong>TickTick</strong> (يتكامل مع تقويم جوجل + بومودورو مدمج)، <strong>Google Calendar</strong>، <strong>Google Tasks</strong>، أو حتى <strong>مجموعة واتساب خاصة بك وحدك</strong>.</p>
+        </div>
+
+        <div class="topic-block">
+          <h4>٥. التركيز وقتل التشتت (Focus)</h4>
+          <p>روى الباشمهندس قصة عشاء <strong>بيل غيتس ووارن بافيت</strong> حين طُلب منهما كتابة سر النجاح في كلمة واحدة، فكتب الاثنان: <strong>FOCUS (التركيز)</strong>. ومن أبرز التقنيات العملية:</p>
+          <ul>
+            <li>إيقاف الإشعارات، مغادرة مجموعات الواتساب الصاخبة، وتحديد وقت محدود لمنصات التواصل.</li>
+            <li><strong>تقنية بومودورو (٢٥ دقيقة):</strong> أشار الباشمهندس في جلسة الأسئلة إلى حقيقة مهمة؛ الدماغ يقاوم العمل ويشعر بعدم الارتياح في أول <strong>~٢٠ دقيقة</strong>، وتجاوز هذه العتبة يفتح لك حالة <strong>التدفق (Flow State)</strong>.</li>
+            <li><strong>تمرين الصمت والتأمل:</strong> ١٠ إلى ١٥ دقيقة من السكون والامتنان بلا هاتف أو شاشات (أُضيف من مداخلة عملية في اليوم الثالث).</li>
+          </ul>
+        </div>
+
+        <div class="topic-block" style="margin-bottom:0;">
+          <h4>٦. المتابعة والمساءلة (لوحة كانبان + شريك النجاح)</h4>
+          <p>لرؤية التقدم أمام عينيك، تُبنى <strong>لوحة كانبان (Kanban Board)</strong> بأربعة أعمدة بسيطة:
+            <strong>الأفكار / الانتظار</strong> ← <strong>للتنفيذ</strong> ← <strong>قيد التنفيذ</strong> ← <strong>مكتمل</strong> (موزعة على جوانب حياتك).
+            ويكتمل النظام بـ <strong>المساءلة الخارجية</strong>: شريك نجاح أو مجموعة واتساب موثوقة تريد لك الخير، مع <strong>تقرير أسبوعي</strong> (الخميس مساءً أو الجمعة صباحًا) ونظام واضح للثواب والعقاب عند الالتزام أو كسر السلسلة.</p>
+        </div>
+      </div>
+
+      <!-- Q&A / MINDSET -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">🧠 معالجة العوائق النفسية والاجتماعية (من الأسئلة والأجوبة)</div>
+        <div class="grid-2">
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>التسويف وحماس البدايات</h4>
+            <p>الحماس يبرد بطبيعته؛ الحل العملي هو <strong>المساءلة الخارجية</strong> وعقد التزام واضح مع شريك أو مجموعة.</p>
+          </div>
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>التفكير الزائد (Overthinking)</h4>
+            <p>لا يُعالج بمزيد من التحليل. بسّط الخطوة وابدأ بالفعل فورًا؛ الحركة العملية هي التي تبدّد القلق وتوضّح الصورة.</p>
+          </div>
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>العلاقات والمجاملات المرهقة</h4>
+            <p>صفِّ المشاركات الاجتماعية حسب <strong>درجة القرابة</strong>. للبيئات المرهقة داخل العائلة: حافظ على صلة الرحم بالإحسان والحدود الصحية؛ وللأصدقاء أو العمل يمكنك تعديل الدائرة تدريجيًا متى أمكن.</p>
+          </div>
+          <div class="topic-block" style="margin-bottom:0;">
+            <h4>تجنب «الأفاتار» والمقارنة</h4>
+            <p>لا تضع أي شخص في خانة «المثالي الذي لا يُجارى»؛ تعلّم من نقاط قوة الآخرين بتواضع دون الدخول في المقارنة أو متلازمة المحتال.</p>
+          </div>
+        </div>
+
+        <div class="intro-cta-bar">
+          <button type="button" class="btn-primary" data-goto-tab="map">🗺️ افتح خريطة المحاور الـ ١٣</button>
+          <button type="button" class="btn-accent" data-goto-tab="ikigai">🧭 ابدأ بتمرين البوصلة (إيكيغاي)</button>
+          <button type="button" data-goto-tab="wheel">⚖️ قيّم عجلة التوازن</button>
+          <button type="button" data-goto-tab="plan">🎯 اكتب خطتك ولوحة الأحلام</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-map" class="panel">
+      <div class="hero">
+        <div>
+          <h1>مرحبًا بك في نظام «قواعد لعبة الحياة»</h1>
+          <p>
+            هذا التطبيق يجمع كل ما شرحه المهندس <strong>علي التاي</strong> في الورشة ذات الأيام الثلاثة (النظرية والتطبيق العملي) في أداة واحدة تعمل <strong>محليًا بالكامل بدون إنترنت وبدون كاش متصفح</strong>. احتفظ ببياناتك في ملف <code>.json</code> على جهازك وارجع إليها متى شئت.
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="num" id="statAxesDone">0/13</div>
+            <div class="lbl">محاور مطبقة</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num" id="statWheelAvg">—</div>
+            <div class="lbl">متوسط التوازن</div>
+          </div>
+          <div class="hero-stat">
+            <div class="num" id="statGoalsCount">0</div>
+            <div class="lbl">أهداف خطتك</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📌 المحاور الـ ١٣ للورشة وتقدمك العملي</div>
+            <div class="card-sub">اضغط على أي محور للانتقال إلى أداته التفاعلية، وعلّم عليه كمكتمل بعد تطبيقه.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-sm btn-primary" data-day-filter="all">الكل (13)</button>
+            <button class="btn-sm" data-day-filter="1">اليوم ١: النظري</button>
+            <button class="btn-sm" data-day-filter="2">اليوم ٢: العملي ١</button>
+            <button class="btn-sm" data-day-filter="3">اليوم ٣: العملي ٢</button>
+          </div>
+        </div>
+        <div class="progress-wrap" style="margin-bottom:14px;">
+          <div class="progress-bar" id="axesProgressBar" style="width:0%"></div>
+        </div>
+        <div id="axesGrid" class="grid-3"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">💡 خلاصة توجيهات المرشد (أسئلة وأجوبة الورشة)</div>
+          <div class="callout" style="margin-bottom:8px;">
+            <strong>قاعدة المرونة (60% – 70%):</strong> لا تنتظر الكمال 100%. تنفيذ 60% إلى 70% من خطتك السنوية يُعد إنجازًا قويًا وتقدمًا حقيقيًا مقارنة بالتشتت.
+          </div>
+          <div class="callout callout-amber" style="margin-bottom:8px;">
+            <strong>التسويف والتفكير الزائد (Overthinking):</strong> الحل ليس التفكير أكثر؛ ابدأ بأصغر خطوة عملية واستعن بشريك مساءلة خارجي يلتزم معك بجدول أسبوعي.
+          </div>
+          <div class="item-row"><div><strong>التطوع بالمهارة:</strong> تطوع بما تحبه وتجيده بلا مقابل؛ المرشد شارك قصته حين أدت دورة تطوعية عن بُعد إلى فرصة عمل في جدة بعد ٣–٤ أشهر.</div></div>
+          <div class="item-row"><div><strong>العلاقات ودرجة القرابة:</strong> صفِّ المجاملات المرهقة حسب درجة القرابة. حافظ على صلة الرحم بالإحسان، وضع حدودًا واضحة للبيئات المستنزفة.</div></div>
+          <div class="item-row"><div><strong>تجنب «الأفاتار» والمقارنة:</strong> لا تضع أحدًا على منصة عالية مستحيلة الوصول؛ لكل إنسان نقاط قوة يمكنك التعلم منها دون الدخول في عقدة المقارنة.</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">🔗 روابط الورشة الرسمية والمراجع (اختيارية عند وجود إنترنت)</div>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">هذه الروابط مأخوذة مباشرة من وصف الفيديوهات الثلاثة للرجوع إليها عند الحاجة — التطبيق نفسه لا يحتاج اتصالًا بها.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+            <a class="link-chip" href="https://www.youtube.com/watch?v=O_H8oJOifBs" target="_blank" rel="noopener">▶️ اليوم ١ (النظري)</a>
+            <a class="link-chip" href="https://www.youtube.com/watch?v=3FFXM5zHG-M" target="_blank" rel="noopener">▶️ اليوم ٢ (العملي ١)</a>
+            <a class="link-chip" href="https://www.youtube.com/watch?v=oD4-flvR4og" target="_blank" rel="noopener">▶️ اليوم ٣ (العملي ٢)</a>
+          </div>
+          <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">قوالب ومواد المرشد (Google Drive):</div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <a class="link-chip" href="https://drive.google.com/file/d/1wOBp-WM_sIST-_eHI1nFkWANLCwOwP6f/view?usp=drivesdk" target="_blank" rel="noopener">📄 ملف المحتوى النظري (PDF)</a>
+            <a class="link-chip" href="https://docs.google.com/spreadsheets/d/1yEGxNR4zke5CQRbKXzrqEcbXmkmTuOQG/edit?usp=drivesdk&ouid=109559670028624453449&rtpof=true&sd=true" target="_blank" rel="noopener">📊 شيت تمرين تحديد مجال الحياة</a>
+            <a class="link-chip" href="https://docs.google.com/spreadsheets/d/1yYi4LPnsNpmxqRsyVmgdqKcHFFqFKTCk/edit?usp=drivesdk&ouid=109559670028624453449&rtpof=true&sd=true" target="_blank" rel="noopener">📊 شيت تقسيم اليوم</a>
+            <a class="link-chip" href="https://docs.google.com/spreadsheets/d/1yfwSWWNmb9s5UthMtenfYVg-4ef4ZRMw/edit?usp=drivesdk&ouid=109559670028624453449&rtpof=true&sd=true" target="_blank" rel="noopener">📊 شيت نظام متابعة العادات</a>
+            <a class="link-chip" href="https://docs.google.com/presentation/d/1yFis98moYV7rtQnZsdMrOa55FTZLZHNI/edit?usp=drivesdk&ouid=109559670028624453449&rtpof=true&sd=true" target="_blank" rel="noopener">🖼️ قالب الأهداف والعادات والمهام والمستجدات</a>
+            <a class="link-chip" href="https://docs.google.com/presentation/d/1yFsnFFYGQtNkoaxIzeJOyXAa0JRYITrh/edit?usp=drivesdk&ouid=109559670028624453449&rtpof=true&sd=true" target="_blank" rel="noopener">🖼️ قالب لوحة الأحلام</a>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-top:12px;">
+            فيديوهات رشحها المرشد:
+            <a href="https://youtu.be/BI-Z-XwFrTw" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;">دوباميكافين (توقف عن إدارة الوقت)</a> ·
+            <a href="https://youtu.be/FM3jv3U9Nh8" target="_blank" rel="noopener" style="color:var(--primary);font-weight:600;">دروس أونلاين (بيئة النجاح)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: IKIGAI ================= -->
+    <section id="tab-ikigai" class="panel">
+      <div class="callout">
+        <strong>تمرين اليوم الثاني — البوصلة (إيكيغاي):</strong> املأ كل عمود بما يخطر ببالك دون تقييد، ثم قيّم كل عنصر من <strong>١ إلى ١٠</strong>. التطبيق يرتب العناصر تلقائيًا من الأعلى للأدنى ويستخرج لك <strong>أعلى ٣ عناصر</strong> في جدول «نقاط التلاقي» لتكتشف اتجاه حياتك.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">مخطط إيكيغاي (دوائر التلاقي الأربع)</div>
+          <div class="svg-box">
+            <svg viewBox="0 0 420 400" width="400" height="380" role="img" aria-label="مخطط إيكيغاي">
+              <circle cx="210" cy="135" r="95" fill="rgba(239, 68, 68, 0.16)" stroke="#dc2626" stroke-width="2" />
+              <circle cx="285" cy="210" r="95" fill="rgba(15, 118, 110, 0.16)" stroke="#0f766e" stroke-width="2" />
+              <circle cx="210" cy="285" r="95" fill="rgba(217, 119, 6, 0.16)" stroke="#d97706" stroke-width="2" />
+              <circle cx="135" cy="210" r="95" fill="rgba(2, 132, 199, 0.16)" stroke="#0284c7" stroke-width="2" />
+
+              <text x="210" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">ماذا أحب؟</text>
+              <text x="335" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">ماذا يحتاج</text>
+              <text x="335" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#115e59">العالم؟</text>
+              <text x="210" y="346" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">ما يُدفع لي فيه مال</text>
+              <text x="85" y="214" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">ماذا أجيد؟</text>
+
+              <!-- Intersections -->
+              <text x="155" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">الشغف</text>
+              <text x="265" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">الرسالة</text>
+              <text x="155" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">المهنة</text>
+              <text x="265" y="268" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">الخدمة المجتمعية</text>
+
+              <!-- Center -->
+              <circle cx="210" cy="210" r="34" fill="#0f766e" />
+              <text x="210" y="207" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">إيكيغاي</text>
+              <text x="210" y="222" text-anchor="middle" font-size="9.5" fill="#ccfbf1">معنى الحياة</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:8px;">✨ جدول «نقاط التلاقي» (أعلى ٣ عناصر تلقائيًا)</div>
+          <div id="ikigaiTop3Box" class="table-wrap" style="margin-bottom:14px;"></div>
+          <label for="ikigaiStatement">بوصلتي ورسالتي الشخصية المستخلصة:</label>
+          <textarea id="ikigaiStatement" placeholder="مثال: أريد توظيف مهاراتي في (...) لخدمة (...) بما يحقق لي دخلًا مستقرًا ومعنى عميقًا..."></textarea>
+        </div>
+      </div>
+
+      <div id="ikigaiColumns" class="grid-4"></div>
+    </section>
+
+    <!-- ================= TAB 3: WHEEL OF LIFE ================= -->
+    <section id="tab-wheel" class="panel">
+      <div class="callout">
+        <strong>مثل نظام الـ GPS:</strong> لا يمكنك تحديد وجهتك قبل تشخيص موقعك الحالي. قيّم أبعاد حياتك الستة من ١ إلى ١٠. الألوان تتغير تلقائيًا:
+        <span class="badge badge-green">أخضر 8–10 (قوي)</span>
+        <span class="badge badge-orange">برتقالي 5–7 (يحتاج تحسين)</span>
+        <span class="badge badge-red">أحمر 1–4 (أولوية قصوى)</span>
+      </div>
+
+      <div id="wheelAlertBox"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">عجلة التوازن الحية</div>
+              <div class="card-sub">المساحة الأكبر تعني توازنًا أعلى بين الأبعاد المترابطة.</div>
+            </div>
+            <span class="badge" id="wheelAvgBadge" style="font-size:13px;">المتوسط: —</span>
+          </div>
+          <div class="svg-box" id="wheelSvgContainer"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px;">تقييم الأبعاد الستة (١–١٠)</div>
+          <div id="wheelSliders"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: PLAN, QUARTERS & VISION BOARD ================= -->
+    <section id="tab-plan" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📅 تقسيم السنة المتدحرجة إلى ٤ أرباع (كل ربع = ١٢ أسبوعًا)</div>
+            <div class="card-sub">اختر تاريخ بداية خطتك (لا يشترط ١ يناير) وسيُحسب كل ربع تلقائيًا مع خطة استعادة الأداء بعد كل ٩٠ يومًا.</div>
+          </div>
+          <div style="min-width:190px;">
+            <label for="planStartDate">تاريخ بداية سنتك الشخصية</label>
+            <input type="date" id="planStartDate" />
+          </div>
+        </div>
+        <div id="quartersGrid" class="grid-4"></div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Goals & OKR -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">🎯 الأهداف التفصيلية (بصيغة «محتاج...» + OKR)</div>
+          <div class="card-sub" style="margin-bottom:12px;">اكتب كل هدف بصيغة فعلية واضحة وحدد مقياس النجاح (Key Result).</div>
+          <div class="inline-form" style="margin-bottom:12px;">
+            <div class="grow">
+              <label for="goalText">الهدف (ابدأ بـ محتاج...)</label>
+              <input type="text" id="goalText" placeholder="مثال: محتاج أبني احتياطي مالي لـ ٦ أشهر" />
+            </div>
+            <div style="width:120px;">
+              <label for="goalDim">الجانب</label>
+              <select id="goalDim"></select>
+            </div>
+            <div style="width:90px;">
+              <label for="goalQuarter">الربع</label>
+              <select id="goalQuarter">
+                <option value="Q1">Q1</option>
+                <option value="Q2">Q2</option>
+                <option value="Q3">Q3</option>
+                <option value="Q4">Q4</option>
+              </select>
+            </div>
+            <div class="grow">
+              <label for="goalKR">مقياس النجاح (KR)</label>
+              <input type="text" id="goalKR" placeholder="مثال: ادخار ٣٠٪ شهريًا" />
+            </div>
+            <button id="btnAddGoal" type="button" class="btn-primary">➕ إضافة هدف</button>
+          </div>
+          <div id="goalsList"></div>
+        </div>
+
+        <!-- Mandatory Dated Tasks -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">📌 المهام اللازمة الثابتة (التزامات مؤرخة)</div>
+          <div class="card-sub" style="margin-bottom:12px;">مثل: حج، تجديد جواز/إقامة، امتحانات شهادات مدفوعة (PMP/RMP/PSP)، تطعيمات.</div>
+          <div class="inline-form" style="margin-bottom:12px;">
+            <div class="grow">
+              <label for="mandText">المهمة / الالتزام</label>
+              <input type="text" id="mandText" placeholder="مثال: تجديد جواز السفر" />
+            </div>
+            <div style="width:150px;">
+              <label for="mandDate">الموعد</label>
+              <input type="date" id="mandDate" />
+            </div>
+            <button id="btnAddMand" type="button" class="btn-primary">➕ إضافة</button>
+          </div>
+          <div id="mandList"></div>
+        </div>
+      </div>
+
+      <!-- Vision Board -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🖼️ لوحة الأحلام البصرية (تفعيل نظام التوجه الشبكي RAS)</div>
+            <div class="card-sub">الدماغ يعالج الصور أسرع من النصوص؛ ضع أهدافك أمام عينيك (أو اطبع هذه اللوحة كخلفية هاتف/مكتب).</div>
+          </div>
+        </div>
+        <div class="inline-form" style="margin-bottom:14px;">
+          <div style="width:76px;">
+            <label for="visionEmoji">رمز</label>
+            <input type="text" id="visionEmoji" value="🚀" style="text-align:center;" />
+          </div>
+          <div class="grow">
+            <label for="visionTitle">عنوان الحلم / الهدف</label>
+            <input type="text" id="visionTitle" placeholder="مثال: عمرة أو حج مبرور" />
+          </div>
+          <div style="width:130px;">
+            <label for="visionCat">الجانب</label>
+            <select id="visionCat"></select>
+          </div>
+          <div style="width:120px;">
+            <label for="visionColor">اللون</label>
+            <select id="visionColor">
+              <option value="#0f766e">أخضر زمردي</option>
+              <option value="#0284c7">أزرق سماوي</option>
+              <option value="#d97706">كهرماني</option>
+              <option value="#7c3aed">بنفسجي</option>
+              <option value="#be123c">عنابي</option>
+              <option value="#334155">رمادي داكن</option>
+            </select>
+          </div>
+          <button id="btnAddVision" type="button" class="btn-primary">➕ إضافة بطاقة</button>
+        </div>
+        <div id="visionGrid" class="vision-grid"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5: PRIORITIES & GTD ================= -->
+    <section id="tab-priorities" class="panel">
+      <div class="grid-2">
+        <!-- GTD Quick Filter Wizard -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">🔀 مُصفّي GTD للمستجدات والأفكار الطارئة</div>
+          <div class="card-sub" style="margin-bottom:12px;">نظام ديفيد آلن: لا تبقِ الأفكار في رأسك؛ صفيها فورًا بخطوتين.</div>
+          <div style="margin-bottom:10px;">
+            <label for="gtdInput">ما الفكرة أو الطلب أو المستجد الذي وصلك؟</label>
+            <input type="text" id="gtdInput" placeholder="مثال: اتصال من صديق لطلب مساعدة / فكرة مشروع..." />
+          </div>
+          <div id="gtdWizardBox" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;"></div>
+        </div>
+
+        <!-- Sticky Notes Scratchpad -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">📝 مفكرة الأفكار السريعة (Sticky Notes)</div>
+          <div class="card-sub" style="margin-bottom:10px;">سجّل أي فكرة طائرة فورًا — حتى فكرة أو فكرتان ذهبيتان من أصل ١٠٠ تستحق التدوين!</div>
+          <div class="inline-form" style="margin-bottom:10px;">
+            <div class="grow">
+              <input type="text" id="noteInput" placeholder="دوّن فكرة سريعة..." />
+            </div>
+            <button id="btnAddNote" type="button" class="btn-primary">➕ حفظ</button>
+          </div>
+          <div id="notesList"></div>
+        </div>
+      </div>
+
+      <!-- Eisenhower Matrix -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📐 مصفوفة أيزنهاور (الأهمية × الاستعجال)</div>
+            <div class="card-sub">المربع <strong>(ب: مهم وغير عاجل)</strong> هو الأهم في حياتك — ٦ إلى ١٢ شهرًا من التركيز فيه تُحدث نقلة كبرى.</div>
+          </div>
+        </div>
+        <div class="inline-form" style="margin-bottom:14px;">
+          <div class="grow">
+            <label for="eisenText">أضف مهمة للمصفوفة</label>
+            <input type="text" id="eisenText" placeholder="مثال: تخصيص ساعة يوميًا لتطوير مهارة..." />
+          </div>
+          <div style="width:200px;">
+            <label for="eisenQuad">المربع</label>
+            <select id="eisenQuad">
+              <option value="B">ب — مهم وغير عاجل (الساعات الذهبية)</option>
+              <option value="A">أ — مهم وعاجل (افعل الآن)</option>
+              <option value="C">ج — غير مهم وعاجل (فوّض/قلّص)</option>
+              <option value="D">د — غير مهم وغير عاجل (احذف/ترفيه محدود)</option>
+            </select>
+          </div>
+          <button id="btnAddEisen" type="button" class="btn-primary">➕ إضافة</button>
+        </div>
+        <div class="matrix-grid" id="eisenGrid"></div>
+      </div>
+
+      <!-- GTD Log -->
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">سجل قرارات GTD (المحذوف / المحتضن / المؤرشف / المفوض)</div>
+        <div id="gtdLogList"></div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6: DAY BLOCKING & FOCUS ================= -->
+    <section id="tab-day" class="panel">
+      <div class="grid-2">
+        <!-- Pomodoro & Silence Timer -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:4px;">🍅 مؤقت التركيز (بومودورو + الصمت)</div>
+          <div class="card-sub" style="margin-bottom:10px;">
+            يقاوم الدماغ العمل في أول <strong>~٢٠ دقيقة</strong>؛ تجاوزها يفتح لك حالة <strong>التدفق (Flow State)</strong>.
+          </div>
+          <div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+            <button class="btn-sm btn-primary" data-timer-mode="pomo">بومودورو (٢٥ د)</button>
+            <button class="btn-sm" data-timer-mode="break">راحة (٥ د)</button>
+            <button class="btn-sm" data-timer-mode="silence">صمت وتأمل (١٠ د)</button>
+          </div>
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div style="text-align:center;font-size:12.5px;color:var(--muted);margin-bottom:10px;" id="timerLabel">وضع التركيز العميق — أغلق الإشعارات وابدأ.</div>
+          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+            <button id="btnTimerStart" type="button" class="btn-primary">▶️ بدء</button>
+            <button id="btnTimerPause" type="button">⏸️ إيقاف مؤقت</button>
+            <button id="btnTimerReset" type="button">↺ إعادة</button>
+          </div>
+          <div style="margin-top:12px;font-size:12.5px;color:var(--muted);background:var(--surface-2);padding:8px 10px;border-radius:8px;border:1px solid var(--border);">
+            <strong>أدوات تذكير مقترحة من المرشد:</strong> Microsoft To Do · TickTick (يتكامل مع تقويم جوجل + بومودورو مدمج) · Google Calendar · أو مجموعة واتساب خاصة بك وحدك.
+          </div>
+        </div>
+
+        <!-- Anti-distraction Checklist -->
+        <div class="card">
+          <div class="card-title" style="margin-bottom:6px;">🛡️ ميثاق قتل التشتت</div>
+          <div class="card-sub" style="margin-bottom:10px;">
+            في عشاء بيل غيتس ووارن بافيت، حين سُئلوا عن سر النجاح كتبوا كلمة واحدة: <strong>التركيز (Focus)</strong>.
+          </div>
+          <div id="distractionList"></div>
+        </div>
+      </div>
+
+      <!-- 24-Hour Day Blocking -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🕒 جدول تقسيم اليوم (٢٤ ساعة)</div>
+            <div class="card-sub">ليست كل الساعات متساوية في الطاقة — خصص الساعات الذهبية الصباحية (مثال: ٤:٠٠–٨:٠٠ ص) للمربع <strong>(ب) المهم وغير العاجل</strong>.</div>
+          </div>
+          <span class="badge badge-green" id="dayHoursBadge">الموزّع: 0 ساعة / 24</span>
+        </div>
+
+        <div class="inline-form" style="margin-bottom:12px;">
+          <div style="width:110px;">
+            <label for="blkStart">من</label>
+            <input type="time" id="blkStart" value="04:00" />
+          </div>
+          <div style="width:110px;">
+            <label for="blkEnd">إلى</label>
+            <input type="time" id="blkEnd" value="05:00" />
+          </div>
+          <div class="grow">
+            <label for="blkTitle">النشاط / الكتلة الزمنية</label>
+            <input type="text" id="blkTitle" placeholder="مثال: مذاكرة عميقة قبل الدوام" />
+          </div>
+          <div style="width:140px;">
+            <label for="blkCat">التصنيف</label>
+            <select id="blkCat">
+              <option value="نمو وتطوير">نمو وتطوير (ب)</option>
+              <option value="روحي">روحي</option>
+              <option value="عمل أساسي">عمل أساسي (أ)</option>
+              <option value="صحة ورياضة">صحة ورياضة</option>
+              <option value="علاقات وأسرة">علاقات وأسرة</option>
+              <option value="راحة ونوم">راحة ونوم</option>
+            </select>
+          </div>
+          <button id="btnAddBlock" type="button" class="btn-primary">➕ إضافة كتلة</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>من</th>
+                <th>إلى</th>
+                <th>المدة</th>
+                <th>النشاط</th>
+                <th>التصنيف</th>
+                <th>إجراء</th>
+              </tr>
+            </thead>
+            <tbody id="dayBlocksBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 7: HABITS & KANBAN ================= -->
+    <section id="tab-habits" class="panel">
+      <div class="callout">
+        <strong>قانون العادات الذرية:</strong> «نحن لا نرتقي إلى مستوى أهدافنا، بل نهبط إلى مستوى أنظمتنا وعاداتنا». العادة كـ <strong>الطوبة الواحدة في الجدار</strong>؛ ركز على وضع طوبة اليوم بشكل صحيح. قاعدة ذهبية: <strong>لا تفوت يومين متتاليين (Never Miss Twice)</strong>!
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">✅ جدول متابعة العادات الشهري (٣٠ يومًا)</div>
+            <div class="card-sub">اضغط على المربع للتبديل: فارغ → مكتمل (✓) → فائت (✗). يُظهر تنبيهًا تلقائيًا إذا فاتك يومان متتاليان.</div>
+          </div>
+          <button id="btnPrintHabits" type="button" class="btn-accent no-print">🖨️ طباعة للغرفة (A4/A3)</button>
+        </div>
+
+        <div class="inline-form no-print" style="margin-bottom:12px;">
+          <div class="grow">
+            <label for="habitInput">إضافة عادة جديدة</label>
+            <input type="text" id="habitInput" placeholder="مثال: ورد قرآني يومي / مشي ٣٠ دقيقة" />
+          </div>
+          <div style="width:140px;">
+            <label for="habitDim">الجانب</label>
+            <select id="habitDim"></select>
+          </div>
+          <button id="btnAddHabit" type="button" class="btn-primary">➕ إضافة عادة</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="habit-table" id="habitTrackerTable"></table>
+        </div>
+      </div>
+
+      <!-- Accountability Contracts (Multi-Contract) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🤝 عقود المساءلة المتعددة (في كل جانب)</div>
+            <div class="card-sub">يمكنك إنشاء أكثر من عقد: عقد مع نفسك، مع صديق، مع البنك/ادخار تلقائي، مع شريك دراسة أو عمل — وتعديل أي عقد في أي وقت.</div>
+          </div>
+        </div>
+        <div class="grid-3 no-print" style="margin-bottom:10px;">
+          <div>
+            <label for="accDim">الجانب المرتبط</label>
+            <select id="accDim"></select>
+          </div>
+          <div>
+            <label for="accPartyType">نوع العقد / الطرف</label>
+            <select id="accPartyType">
+              <option value="عقد مع نفسي">عقد مع نفسي</option>
+              <option value="عقد مع صديق / شريك نجاح">عقد مع صديق / شريك نجاح</option>
+              <option value="عقد مع البنك / التزام مالي">عقد مع البنك / التزام مالي</option>
+              <option value="عقد مع مجموعة مساءلة">عقد مع مجموعة مساءلة</option>
+              <option value="عقد مهني / دراسي">عقد مهني / دراسي</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label for="accPartner">اسم الطرف / تفاصيل الالتزام</label>
+            <input type="text" id="accPartner" placeholder="مثال: استقطاع شهري للادخار / صديقي أحمد" />
+          </div>
+        </div>
+        <div class="grid-3 no-print" style="margin-bottom:12px;">
+          <div>
+            <label for="accDay">موعد المراجعة / التقرير</label>
+            <input type="text" id="accDay" placeholder="الخميس مساءً / يوم ١ من كل شهر" />
+          </div>
+          <div>
+            <label for="accReward">المكافأة عند الالتزام</label>
+            <input type="text" id="accReward" placeholder="مثال: مكافأة نهاية الأسبوع" />
+          </div>
+          <div>
+            <label for="accPenalty">العقاب / الإجراء عند الإخلال</label>
+            <input type="text" id="accPenalty" placeholder="مثال: صدقة أو تمرين إضافي" />
+          </div>
+        </div>
+        <div class="no-print" style="margin-bottom:14px;">
+          <button type="button" id="btnAddContract" class="btn-primary">➕ إضافة عقد مساءلة</button>
+        </div>
+        <div id="contractsList" class="grid-2"></div>
+      </div>
+
+      <!-- Kanban Board -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">📋 لوحة كانبان (متابعة التنفيذ)</div>
+            <div class="card-sub">حرّك المهام عبر الأعمدة الأربعة: الانتظار ← للتنفيذ ← قيد التنفيذ ← مكتمل.</div>
+          </div>
+          <div style="width:170px;">
+            <select id="kanbanFilter">
+              <option value="all">كل الجوانب</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="inline-form no-print" style="margin-bottom:12px;">
+          <div class="grow">
+            <label for="kanbanInput">بطاقة جديدة</label>
+            <input type="text" id="kanbanInput" placeholder="مثال: إنهاء الوحدة الأولى من الكورس" />
+          </div>
+          <div style="width:140px;">
+            <label for="kanbanDim">الجانب</label>
+            <select id="kanbanDim"></select>
+          </div>
+          <button id="btnAddKanban" type="button" class="btn-primary">➕ إضافة بطاقة</button>
+        </div>
+
+        <div class="kanban-grid" id="kanbanGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirm Modal (No browser confirm()) -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="margin-bottom:8px;font-size:17px;">تأكيد</h3>
+      <p id="modalMessage" style="font-size:14px;color:var(--muted);margin-bottom:16px;"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="modalCancel" type="button">إلغاء</button>
+        <button id="modalConfirm" type="button" class="btn-danger">نعم، متابعة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:480px;">
+      <h3 id="editModalTitle" style="margin-bottom:12px;font-size:17px;">تعديل العنصر</h3>
+      <form id="editModalForm">
+        <div id="editModalFields" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button id="editModalCancel" type="button">إلغاء</button>
+          <button id="editModalSave" type="submit" class="btn-primary">✓ حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============ CONSTANTS ============ */
+      const DIMENSIONS = [
+        { id: "spiritual", name: "الجانب الروحي", hint: "الصلة بالله، الصلاة، القرآن، الإحسان والعطاء", color: "#0f766e" },
+        { id: "growth", name: "النمو الشخصي والعملي", hint: "الشهادات، المهارات، التعلم والتطور الوظيفي", color: "#0284c7" },
+        { id: "finance", name: "الجانب المالي", hint: "الادخار، احتياطي ٦–١٢ شهرًا من الدخل، الأصول", color: "#d97706" },
+        { id: "relations", name: "العلاقات", hint: "الوالدين أولًا، الأسرة الصغيرة، الأقارب والأصدقاء", color: "#7c3aed" },
+        { id: "health", name: "الصحة", hint: "جودة النوم، الرياضة، تقليل السكريات، الصحة النفسية", color: "#16a34a" },
+        { id: "fun", name: "الترويح والترفيه", hint: "هوايات، راحة مقصودة، تجديد الطاقة", color: "#e11d48" }
+      ];
+
+      const AXES = [
+        { id: 1, day: 1, tab: "ikigai", title: "البوصلة (إيكيغاي)", desc: "اكتشف تقاطع الحب والإجادة والمال وحاجة العالم." },
+        { id: 2, day: 1, tab: "wheel", title: "عجلة التوازن", desc: "شخّص واقع الأبعاد الستة مثل نظام الـ GPS." },
+        { id: 3, day: 2, tab: "plan", title: "الخطة السنوية المبسطة", desc: "أهداف بصيغة «محتاج...» + OKR على مدار سنة متدحرجة." },
+        { id: 4, day: 2, tab: "plan", title: "المهام اللازمة الثابتة", desc: "الالتزامات المؤرخة التي لا تقبل التأجيل (جواز، شهادات، حج)." },
+        { id: 5, day: 2, tab: "plan", title: "تقسيم التقويم (٤×١٢ أسبوعًا)", desc: "تحويل السنة إلى ٤ أرباع مع خطة استعادة أداء كل ٩٠ يومًا." },
+        { id: 6, day: 2, tab: "plan", title: "لوحة الأحلام (Vision Board)", desc: "تفعيل نظام التوجه الشبكي (RAS) عبر الصور." },
+        { id: 7, day: 3, tab: "habits", title: "نظام العادات الذرية", desc: "قاعدة الطوبة الواحدة وقاعدة «لا تفوت يومين متتاليين»." },
+        { id: 8, day: 3, tab: "priorities", title: "مصفوفة أيزنهاور", desc: "التركيز على المربع (ب): مهم وغير عاجل." },
+        { id: 9, day: 3, tab: "priorities", title: "نظام GTD للمستجدات", desc: "تصفية الأفكار وقاعدة الدقيقتين (نفّذ/فوّض/جدول/احذف)." },
+        { id: 10, day: 3, tab: "day", title: "تقسيم اليوم (٢٤ ساعة)", desc: "حماية الساعات الذهبية الصباحية قبل الدوام." },
+        { id: 11, day: 3, tab: "day", title: "نظام التذكير والتنفيذ", desc: "إفراغ الرأس باستخدام أدوات تذكير وتقويم بسيطة." },
+        { id: 12, day: 3, tab: "day", title: "التركيز وقتل التشتت", desc: "مؤقت بومودورو (تجاوز ٢٠ د) ومؤقت الصمت والتأمل." },
+        { id: 13, day: 3, tab: "habits", title: "المتابعة (كانبان + المساءلة)", desc: "لوحة كانبان بـ ٤ أعمدة + شريك نجاح وتقرير أسبوعي." }
+      ];
+
+      const DISTRACTION_ITEMS = [
+        { id: "d1", text: "إيقاف إشعارات التطبيقات غير الضرورية أثناء ساعات العمل العميق" },
+        { id: "d2", text: "مغادرة أو كتم مجموعات الواتساب الصاخبة والمشتتة" },
+        { id: "d3", text: "تحديد وقت مقصود ومحدود لتصفح منصات التواصل بعد المهام المهمة" },
+        { id: "d4", text: "وضع الهاتف بعيدًا عن متناول اليد عند تطبيق جلسة بومودورو" },
+        { id: "d5", text: "ممارسة ١٠–١٥ دقيقة صمت وتأمل وامتنان دون شاشة يوميًا" }
+      ];
+
+      function createDefaultState() {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        return {
+          version: 1,
+          completedAxes: [],
+          ikigai: {
+            love: [{ id: "l1", text: "التعليم ومشاركة المعرفة", score: 9 }, { id: "l2", text: "التخطيط وبناء الأنظمة", score: 8 }],
+            good: [{ id: "g1", text: "تحليل البيانات وحل المشكلات", score: 9 }, { id: "g2", text: "التنظيم والمتابعة", score: 8 }],
+            paid: [{ id: "p1", text: "تحليل الأعمال / إدارة المشاريع", score: 8 }, { id: "p2", text: "تقديم الاستشارات والدورات", score: 7 }],
+            world: [{ id: "w1", text: "تمكين الشباب بمهارات عملية", score: 9 }, { id: "w2", text: "تبسيط المعرفة المعقدة", score: 8 }],
+            statement: ""
+          },
+          wheel: {
+            spiritual: { score: 6, note: "", items: [] },
+            growth: { score: 7, note: "", items: [] },
+            finance: { score: 5, note: "", items: [] },
+            relations: { score: 7, note: "", items: [] },
+            health: { score: 5, note: "", items: [] },
+            fun: { score: 4, note: "", items: [] }
+          },
+          planStartDate: todayStr,
+          goals: [
+            { id: "gl1", text: "محتاج أبني احتياطي مالي يغطي ٦ أشهر من المصاريف الأساسية", dim: "finance", quarter: "Q1", kr: "ادخار نسبة ثابتة شهريًا", progress: 20 },
+            { id: "gl2", text: "محتاج أرفع لياقتي البدنية وأحسن جودة النوم", dim: "health", quarter: "Q1", kr: "مشي ٣٠ دقيقة × ٤ أيام أسبوعيًا", progress: 35 }
+          ],
+          mandatory: [
+            { id: "m1", text: "فحص طبي دوري وتطعيمات", date: "", done: false },
+            { id: "m2", text: "مراجعة صلاحية جواز السفر / الإقامة", date: "", done: false }
+          ],
+          vision: [
+            { id: "v1", emoji: "🕌", title: "طمأنينة روحية وعمرة قريبة", cat: "spiritual", color: "#0f766e" },
+            { id: "v2", emoji: "📚", title: "إتقان مهارة ترفع قيمتي المهنية", cat: "growth", color: "#0284c7" },
+            { id: "v3", emoji: "💰", title: "أمان مالي واحتياطي مستقر", cat: "finance", color: "#d97706" },
+            { id: "v4", emoji: "💪", title: "صحة ونشاط ونوم عميق", cat: "health", color: "#16a34a" }
+          ],
+          eisenhower: [
+            { id: "e1", text: "الساعة الذهبية للتعلم وتطوير المهارات", quad: "B", done: false },
+            { id: "e2", text: "مهام الدوام والالتزامات العاجلة اليوم", quad: "A", done: false },
+            { id: "e3", text: "مكالمات وطلبات غير حرجة يمكن تفويضها", quad: "C", done: false },
+            { id: "e4", text: "تصفح عشوائي لمنصات التواصل", quad: "D", done: false }
+          ],
+          gtdLog: [],
+          notes: [
+            { id: "n1", text: "خصص دفترًا صغيرًا بجانبك لتفريغ أي فكرة طائرة فورًا." }
+          ],
+          dayBlocks: [
+            { id: "b1", start: "04:00", end: "05:00", title: "استيقاظ، أذكار، ماء بارد، صلاة الفجر والورد القرآني", cat: "روحي" },
+            { id: "b2", start: "05:00", end: "05:45", title: "رياضة خفيفة وفطور صحي", cat: "صحة ورياضة" },
+            { id: "b3", start: "05:45", end: "07:30", title: "الساعة الذهبية: مذاكرة عميقة / تطوير ذاتي (المربع ب)", cat: "نمو وتطوير" },
+            { id: "b4", start: "08:00", end: "16:00", title: "الدوام والعمل الأساسي (المربع أ)", cat: "عمل أساسي" },
+            { id: "b5", start: "17:00", end: "20:00", title: "الأسرة، صلة الرحم، والالتزامات اليومية", cat: "علاقات وأسرة" },
+            { id: "b6", start: "22:00", end: "04:00", title: "تهيئة للنوم ونوم عميق", cat: "راحة ونوم" }
+          ],
+          distractions: {},
+          habits: [
+            { id: "h1", name: "الورد القرآني اليومي", dim: "spiritual", days: {} },
+            { id: "h2", name: "ساعة تركيز للمربع (ب)", dim: "growth", days: {} },
+            { id: "h3", name: "مشي / حركة ٣٠ دقيقة", dim: "health", days: {} }
+          ],
+          accountabilityContracts: [
+            { id: "ac1", dim: "general", partyType: "عقد مع نفسي", partner: "التزام بمراجعة خطتي الأسبوعية", day: "الخميس مساءً", reward: "وقت ترفيهي مخصص", penalty: "صدقة أو جلسة تعويضية" }
+          ],
+          kanban: [
+            { id: "k1", text: "تحديد أعلى ٣ تقاطعات في بوصلة إيكيغاي", dim: "growth", col: "todo" },
+            { id: "k2", text: "طباعة جدول العادات الشهري وتعليقه", dim: "spiritual", col: "backlog" },
+            { id: "k3", text: "تقييم عجلة التوازن لأول مرة", dim: "health", col: "inprogress" }
+          ]
+        };
+      }
+
+      /* ============ STATE (STRICT IN-MEMORY, NO LOCALSTORAGE) ============ */
+      const STORAGE_KEY = "life_game_rules_ar_state_v1";
+
+      function loadFromBrowser() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return null;
+          const def = createDefaultState();
+          const merged = Object.assign({}, def, parsed);
+          merged.ikigai = Object.assign({}, def.ikigai, parsed.ikigai || {});
+          merged.wheel = Object.assign({}, def.wheel, parsed.wheel || {});
+          DIMENSIONS.forEach((d) => {
+            if (!merged.wheel[d.id]) merged.wheel[d.id] = { score: 5, note: "", items: [] };
+            if (!Array.isArray(merged.wheel[d.id].items)) merged.wheel[d.id].items = [];
+          });
+          if (!Array.isArray(merged.accountabilityContracts)) {
+            merged.accountabilityContracts = def.accountabilityContracts;
+          }
+          return merged;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function persistToBrowser() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      let state = loadFromBrowser() || createDefaultState();
+      let fileHandle = null;
+      let isDirty = false;
+      let dayFilter = "all";
+      let gtdStep = 0;
+      let activeTimerMode = "pomo";
+      let timerSeconds = 25 * 60;
+      let timerInterval = null;
+      let modalCallback = null;
+
+      function uid(prefix) { return prefix + "_" + Math.random().toString(36).slice(2, 9); }
+
+      function markDirty() {
+        const saved = persistToBrowser();
+        if (saved) {
+          isDirty = false;
+          document.getElementById("unsavedBadge").classList.remove("show");
+          const pill = document.getElementById("saveStatusPill");
+          if (pill) pill.innerHTML = '<span class="dot-green"></span> ٠ إنترنت · محفوظ تلقائيًا محليًا';
+        } else {
+          isDirty = true;
+          document.getElementById("unsavedBadge").classList.add("show");
+        }
+      }
+      function clearDirty() {
+        isDirty = false;
+        document.getElementById("unsavedBadge").classList.remove("show");
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById("modalTitle").textContent = title;
+        document.getElementById("modalMessage").textContent = message;
+        modalCallback = onConfirm;
+        document.getElementById("confirmModal").classList.add("show");
+      }
+
+      document.getElementById("modalCancel").addEventListener("click", () => {
+        document.getElementById("confirmModal").classList.remove("show");
+        modalCallback = null;
+      });
+      document.getElementById("modalConfirm").addEventListener("click", () => {
+        document.getElementById("confirmModal").classList.remove("show");
+        if (typeof modalCallback === "function") modalCallback();
+        modalCallback = null;
+      });
+
+      /* ============ REUSABLE EDIT MODAL ============ */
+      let editModalSaveHandler = null;
+      function openEditModal(title, fields, onSave) {
+        document.getElementById("editModalTitle").textContent = title;
+        const container = document.getElementById("editModalFields");
+        container.innerHTML = fields.map((f) => {
+          const id = "emf_" + f.name;
+          if (f.type === "select") {
+            const opts = (f.options || []).map((o) =>
+              `<option value="${esc(o.value)}" ${String(o.value) === String(f.value) ? "selected" : ""}>${esc(o.label)}</option>`
+            ).join("");
+            return `<div><label for="${id}">${esc(f.label)}</label><select id="${id}" name="${esc(f.name)}">${opts}</select></div>`;
+          }
+          const t = f.type || "text";
+          const extra = t === "number" ? `min="${f.min ?? 1}" max="${f.max ?? 10}"` : "";
+          return `<div><label for="${id}">${esc(f.label)}</label><input type="${t}" id="${id}" name="${esc(f.name)}" value="${esc(f.value ?? "")}" ${extra} /></div>`;
+        }).join("");
+        editModalSaveHandler = onSave;
+        document.getElementById("editModal").classList.add("show");
+        const first = container.querySelector("input, select");
+        if (first) first.focus();
+      }
+      document.getElementById("editModalCancel").addEventListener("click", () => {
+        document.getElementById("editModal").classList.remove("show");
+        editModalSaveHandler = null;
+      });
+      document.getElementById("editModalForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const data = {};
+        document.querySelectorAll("#editModalFields [name]").forEach((el) => {
+          data[el.name] = el.value;
+        });
+        document.getElementById("editModal").classList.remove("show");
+        if (typeof editModalSaveHandler === "function") editModalSaveHandler(data);
+        editModalSaveHandler = null;
+      });
+
+      /* ============ FILE PERSISTENCE (.JSON) ============ */
+      function downloadJson() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "life_game_rules_data.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        clearDirty();
+        showToast("تم تنزيل نسخة الاحتياط (life_game_rules_data.json).");
+      }
+
+      async function saveToFile() {
+        if (persistToBrowser()) {
+          clearDirty();
+          showToast("تم حفظ جميع بياناتك داخل المتصفح على جهازك ✓");
+          return;
+        }
+        downloadJson();
+      }
+
+      async function openFromFile() {
+        if (window.showOpenFilePicker) {
+          try {
+            const [handle] = await window.showOpenFilePicker({
+              types: [{ description: "JSON Files", accept: { "application/json": [".json"] } }]
+            });
+            fileHandle = handle;
+            const file = await handle.getFile();
+            const text = await file.text();
+            applyLoadedState(JSON.parse(text));
+            showToast("تم فتح الملف المحلي بنجاح.");
+            return;
+          } catch (e) {
+            if (e && e.name === "AbortError") return;
+          }
+        }
+        document.getElementById("jsonFileInput").click();
+      }
+
+      document.getElementById("jsonFileInput").addEventListener("change", (ev) => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            applyLoadedState(JSON.parse(String(reader.result)));
+            showToast("تم استيراد بياناتك بنجاح.");
+          } catch (err) {
+            showToast("تعذر قراءة الملف: تأكد أنه ملف JSON صحيح.");
+          }
+        };
+        reader.readAsText(file);
+        ev.target.value = "";
+      });
+
+      function applyLoadedState(obj) {
+        if (!obj || typeof obj !== "object") return;
+        const def = createDefaultState();
+        state = Object.assign({}, def, obj);
+        state.ikigai = Object.assign({}, def.ikigai, obj.ikigai || {});
+        state.wheel = Object.assign({}, def.wheel, obj.wheel || {});
+        DIMENSIONS.forEach((d) => {
+          if (!state.wheel[d.id]) state.wheel[d.id] = { score: 5, note: "", items: [] };
+          if (!Array.isArray(state.wheel[d.id].items)) state.wheel[d.id].items = [];
+        });
+        if (Array.isArray(obj.accountabilityContracts)) {
+          state.accountabilityContracts = obj.accountabilityContracts;
+        } else if (obj.accountability && (obj.accountability.partner || obj.accountability.reward || obj.accountability.penalty)) {
+          state.accountabilityContracts = [{
+            id: uid("ac"),
+            dim: "general",
+            partyType: "عقد مع صديق / شريك نجاح",
+            partner: obj.accountability.partner || "",
+            day: obj.accountability.day || "",
+            reward: obj.accountability.reward || "",
+            penalty: obj.accountability.penalty || ""
+          }];
+        } else {
+          state.accountabilityContracts = def.accountabilityContracts;
+        }
+        persistToBrowser();
+        clearDirty();
+        renderAll();
+      }
+
+      document.getElementById("btnOpenFile").addEventListener("click", openFromFile);
+      document.getElementById("btnSaveFile").addEventListener("click", saveToFile);
+      document.getElementById("btnDownloadBackup").addEventListener("click", downloadJson);
+      document.getElementById("btnResetData").addEventListener("click", () => {
+        openConfirm("إعادة ضبط البيانات", "هل تريد إعادة التطبيق إلى النموذج الافتراضي؟ تأكد من حفظ نسخة احتياطية أولًا.", () => {
+          state = createDefaultState();
+          fileHandle = null;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+          clearDirty();
+          renderAll();
+          showToast("تمت إعادة الضبط للنموذج الافتراضي.");
+        });
+      });
+
+      /* ============ TABS ============ */
+      function switchTab(tabId) {
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabId);
+        });
+        document.querySelectorAll(".panel").forEach((p) => {
+          const isTarget = p.id === "tab-" + tabId;
+          p.classList.toggle("active", isTarget);
+          p.classList.toggle("print-active", isTarget);
+        });
+      }
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      /* ============ POPULATE SELECTS ============ */
+      function populateDimensionSelects() {
+        const ids = ["goalDim", "visionCat", "habitDim", "kanbanDim"];
+        ids.forEach((id) => {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          sel.innerHTML = DIMENSIONS.map((d) => `<option value="${d.id}">${d.name}</option>`).join("");
+        });
+        const kf = document.getElementById("kanbanFilter");
+        if (kf) {
+          kf.innerHTML = `<option value="all">كل الجوانب</option>` + DIMENSIONS.map((d) => `<option value="${d.id}">${d.name}</option>`).join("");
+        }
+        const ad = document.getElementById("accDim");
+        if (ad) {
+          ad.innerHTML = `<option value="general">عام (كل الجوانب)</option>` + DIMENSIONS.map((d) => `<option value="${d.id}">${d.name}</option>`).join("");
+        }
+      }
+
+      function dimName(id) {
+        if (id === "general") return "عام";
+        const f = DIMENSIONS.find((d) => d.id === id);
+        return f ? f.name : id;
+      }
+
+      /* ============ ESCAPE HTML ============ */
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* ============ TAB 1: WORKSHOP MAP ============ */
+      function renderMap() {
+        const doneCount = state.completedAxes.length;
+        document.getElementById("statAxesDone").textContent = `${doneCount}/${AXES.length}`;
+        document.getElementById("axesProgressBar").style.width = `${Math.round((doneCount / AXES.length) * 100)}%`;
+
+        const scores = DIMENSIONS.map((d) => Number(state.wheel[d.id]?.score ?? 5));
+        const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+        document.getElementById("statWheelAvg").textContent = avg;
+        document.getElementById("statGoalsCount").textContent = String(state.goals.length);
+
+        const list = dayFilter === "all" ? AXES : AXES.filter((a) => String(a.day) === String(dayFilter));
+        const grid = document.getElementById("axesGrid");
+        grid.innerHTML = list.map((a) => {
+          const isDone = state.completedAxes.includes(a.id);
+          const dayBadgeClass = a.day === 1 ? "badge-d1" : a.day === 2 ? "badge-d2" : "badge-d3";
+          return `
+            <div class="axis-card ${isDone ? "done" : ""}">
+              <div>
+                <div class="axis-top">
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="axis-num">${a.id}</span>
+                    <strong style="font-size:14px;">${esc(a.title)}</strong>
+                  </div>
+                  <span class="badge ${dayBadgeClass}">اليوم ${a.day}</span>
+                </div>
+                <p style="font-size:12.5px;color:var(--muted);margin-top:8px;">${esc(a.desc)}</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:6px;border-top:1px solid #f1f5f9;">
+                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;color:var(--text);">
+                  <input type="checkbox" data-axis-check="${a.id}" ${isDone ? "checked" : ""} />
+                  <span>${isDone ? "مُطبَّق ✓" : "تحديد كمُطبَّق"}</span>
+                </label>
+                <button type="button" class="btn-sm" data-goto-tab="${a.tab}">فتح الأداة ←</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-axis-check]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const id = Number(cb.dataset.axisCheck);
+            if (cb.checked) {
+              if (!state.completedAxes.includes(id)) state.completedAxes.push(id);
+            } else {
+              state.completedAxes = state.completedAxes.filter((x) => x !== id);
+            }
+            markDirty();
+            renderMap();
+          });
+        });
+        grid.querySelectorAll("[data-goto-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab));
+        });
+      }
+
+      document.querySelectorAll("[data-day-filter]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          dayFilter = btn.dataset.dayFilter;
+          document.querySelectorAll("[data-day-filter]").forEach((b) => {
+            b.classList.toggle("btn-primary", b.dataset.dayFilter === dayFilter);
+          });
+          renderMap();
+        });
+      });
+
+      /* ============ TAB 2: IKIGAI ============ */
+      const IKIGAI_COLS = [
+        { key: "love", title: "١. ماذا أحب؟", color: "#dc2626", placeholder: "أضف ما تستمتع به..." },
+        { key: "good", title: "٢. ماذا أجيد؟", color: "#0284c7", placeholder: "أضف مهارة تتقنها..." },
+        { key: "paid", title: "٣. ما يُدفع لي فيه مال؟", color: "#d97706", placeholder: "أضف خدمة/وظيفة..." },
+        { key: "world", title: "٤. ماذا يحتاج العالم؟", color: "#0f766e", placeholder: "أضف أثرًا أو عطاءً..." }
+      ];
+
+      function renderIkigai() {
+        const stmt = document.getElementById("ikigaiStatement");
+        if (document.activeElement !== stmt) stmt.value = state.ikigai.statement || "";
+
+        // Columns
+        const container = document.getElementById("ikigaiColumns");
+        container.innerHTML = IKIGAI_COLS.map((col) => {
+          const items = (state.ikigai[col.key] || []).slice().sort((a, b) => Number(b.score) - Number(a.score));
+          const rowsHtml = items.map((it) => `
+            <div class="item-row">
+              <span style="flex:1;word-break:break-word;">${esc(it.text)}</span>
+              <input class="score-input" type="number" min="1" max="10" value="${Number(it.score)}" data-iki-score="${col.key}:${it.id}" title="التقييم من ١ إلى ١٠" />
+              <button type="button" class="btn-xs" data-iki-edit="${col.key}:${it.id}" title="تعديل">✎</button>
+              <button type="button" class="btn-xs btn-danger" data-iki-del="${col.key}:${it.id}" title="حذف">✕</button>
+            </div>
+          `).join("");
+          return `
+            <div class="card" style="border-top:4px solid ${col.color};margin-bottom:0;">
+              <div class="card-title" style="font-size:14.5px;margin-bottom:10px;">${col.title}</div>
+              <div style="display:flex;gap:5px;margin-bottom:10px;">
+                <input type="text" id="ikiAdd_${col.key}" placeholder="${col.placeholder}" />
+                <button type="button" class="btn-sm btn-primary" data-iki-add="${col.key}">+</button>
+              </div>
+              <div>${rowsHtml || `<div style="font-size:12px;color:var(--muted);text-align:center;padding:8px;">لا توجد عناصر بعد</div>`}</div>
+            </div>
+          `;
+        }).join("");
+
+        // Top 3 Intersection Table
+        const tops = {};
+        IKIGAI_COLS.forEach((c) => {
+          tops[c.key] = (state.ikigai[c.key] || []).slice().sort((a, b) => Number(b.score) - Number(a.score)).slice(0, 3);
+        });
+        let tbl = `<table><thead><tr>${IKIGAI_COLS.map((c) => `<th>${c.title.replace(/^\d+\.\s*/, "")}</th>`).join("")}</tr></thead><tbody>`;
+        for (let i = 0; i < 3; i++) {
+          tbl += `<tr>` + IKIGAI_COLS.map((c) => {
+            const it = tops[c.key][i];
+            return `<td>${it ? `<strong>${esc(it.text)}</strong> <span class="badge">${it.score}/10</span>` : "—"}</td>`;
+          }).join("") + `</tr>`;
+        }
+        tbl += `</tbody></table>`;
+        document.getElementById("ikigaiTop3Box").innerHTML = tbl;
+
+        // Wire events
+        container.querySelectorAll("[data-iki-add]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const key = btn.dataset.ikiAdd;
+            const inp = document.getElementById("ikiAdd_" + key);
+            const val = inp.value.trim();
+            if (!val) return;
+            state.ikigai[key].push({ id: uid(key[0]), text: val, score: 8 });
+            inp.value = "";
+            markDirty();
+            renderIkigai();
+          });
+        });
+        container.querySelectorAll("[data-iki-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [key, id] = btn.dataset.ikiDel.split(":");
+            state.ikigai[key] = state.ikigai[key].filter((x) => x.id !== id);
+            markDirty();
+            renderIkigai();
+          });
+        });
+        container.querySelectorAll("[data-iki-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [key, id] = btn.dataset.ikiEdit.split(":");
+            const item = state.ikigai[key].find((x) => x.id === id);
+            if (!item) return;
+            openEditModal("تعديل عنصر في البوصلة", [
+              { name: "text", label: "النص", value: item.text },
+              { name: "score", label: "التقييم (١–١٠)", type: "number", min: 1, max: 10, value: item.score }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              item.text = vals.text.trim();
+              item.score = Math.max(1, Math.min(10, Number(vals.score) || 1));
+              markDirty();
+              renderIkigai();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+        container.querySelectorAll("[data-iki-score]").forEach((inp) => {
+          inp.addEventListener("change", () => {
+            const [key, id] = inp.dataset.ikiScore.split(":");
+            const val = Math.max(1, Math.min(10, Number(inp.value) || 1));
+            const item = state.ikigai[key].find((x) => x.id === id);
+            if (item) item.score = val;
+            markDirty();
+            renderIkigai();
+          });
+        });
+      }
+
+      document.getElementById("ikigaiStatement").addEventListener("input", (e) => {
+        state.ikigai.statement = e.target.value;
+        markDirty();
+      });
+
+      /* ============ TAB 3: WHEEL OF LIFE ============ */
+      function scoreColor(score) {
+        if (score >= 8) return { hex: "#16a34a", cls: "badge-green", label: "قوي" };
+        if (score >= 5) return { hex: "#d97706", cls: "badge-orange", label: "يحتاج تحسين" };
+        return { hex: "#dc2626", cls: "badge-red", label: "أولوية قصوى" };
+      }
+
+      function renderWheel() {
+        const scores = DIMENSIONS.map((d) => Number(state.wheel[d.id]?.score ?? 5));
+        const avg = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1);
+        document.getElementById("wheelAvgBadge").textContent = `المتوسط: ${avg} / 10`;
+
+        // Weakest dimension alert
+        const minVal = Math.min(...scores);
+        const weakest = DIMENSIONS.filter((d) => Number(state.wheel[d.id]?.score ?? 5) === minVal).map((d) => d.name).join("، ");
+        document.getElementById("wheelAlertBox").innerHTML = `
+          <div class="callout ${minVal <= 4 ? "callout-red" : "callout-amber"}">
+            <strong>التشخيص الأولي:</strong> أضعف بُعد حاليًا هو <strong>${esc(weakest)}</strong> (${minVal}/10). ابدأ برفعه خطوة بخطوة دون تطرف؛ لأن الأبعاد مترابطة ويسحب بعضها بعضًا.
+          </div>
+        `;
+
+        // Inline SVG Radar Chart
+        const cx = 200, cy = 200, maxR = 132, n = DIMENSIONS.length;
+        const angleAt = (i) => (-Math.PI / 2) + (i * 2 * Math.PI) / n;
+        let rings = "";
+        [2, 4, 6, 8, 10].forEach((lvl) => {
+          const r = (lvl / 10) * maxR;
+          const pts = DIMENSIONS.map((_, i) => `${(cx + r * Math.cos(angleAt(i))).toFixed(1)},${(cy + r * Math.sin(angleAt(i))).toFixed(1)}`).join(" ");
+          rings += `<polygon points="${pts}" fill="none" stroke="#e2e8f0" stroke-width="1" />`;
+        });
+        let axesLines = "";
+        let labelsSvg = "";
+        let polyPts = [];
+        let dotsSvg = "";
+        DIMENSIONS.forEach((d, i) => {
+          const a = angleAt(i);
+          const x2 = cx + maxR * Math.cos(a);
+          const y2 = cy + maxR * Math.sin(a);
+          axesLines += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#cbd5e1" stroke-width="1" />`;
+
+          const sc = Number(state.wheel[d.id]?.score ?? 5);
+          const rVal = (sc / 10) * maxR;
+          const px = cx + rVal * Math.cos(a);
+          const py = cy + rVal * Math.sin(a);
+          polyPts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+          const c = scoreColor(sc).hex;
+          dotsSvg += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${c}" stroke="#fff" stroke-width="2" />`;
+
+          const lx = cx + (maxR + 30) * Math.cos(a);
+          const ly = cy + (maxR + 24) * Math.sin(a);
+          labelsSvg += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="700" fill="#1e293b">${esc(d.name)}</text>`;
+          labelsSvg += `<text x="${lx.toFixed(1)}" y="${(ly + 14).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${c}">${sc}/10</text>`;
+        });
+
+        document.getElementById("wheelSvgContainer").innerHTML = `
+          <svg viewBox="0 0 400 400" width="380" height="380" role="img" aria-label="عجلة التوازن">
+            ${rings}
+            ${axesLines}
+            <polygon points="${polyPts.join(" ")}" fill="rgba(15, 118, 110, 0.22)" stroke="#0f766e" stroke-width="2.5" />
+            ${dotsSvg}
+            ${labelsSvg}
+          </svg>
+        `;
+
+        // Sliders + Editable Sub-items under each dimension
+        const sWrap = document.getElementById("wheelSliders");
+        sWrap.innerHTML = DIMENSIONS.map((d) => {
+          const entry = state.wheel[d.id] || { score: 5, note: "", items: [] };
+          if (!Array.isArray(entry.items)) entry.items = [];
+          const info = scoreColor(Number(entry.score));
+          const subHtml = entry.items.map((it) => `
+            <div class="item-row" style="background:#fff;padding:5px 8px;margin-bottom:4px;">
+              <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;flex:1;color:var(--text);">
+                <input type="checkbox" data-wi-toggle="${d.id}:${it.id}" ${it.done ? "checked" : ""} />
+                <span style="${it.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${esc(it.text)}</span>
+              </label>
+              <button type="button" class="btn-xs" data-wi-edit="${d.id}:${it.id}" title="تعديل">✎</button>
+              <button type="button" class="btn-xs btn-danger" data-wi-del="${d.id}:${it.id}" title="حذف">✕</button>
+            </div>
+          `).join("");
+          return `
+            <div class="dim-row">
+              <div class="dim-head">
+                <div>
+                  <strong style="font-size:13.5px;">${esc(d.name)}</strong>
+                  <div style="font-size:11.5px;color:var(--muted);">${esc(d.hint)}</div>
+                </div>
+                <span class="badge ${info.cls}">${entry.score}/10 · ${info.label}</span>
+              </div>
+              <input type="range" min="1" max="10" value="${entry.score}" data-wheel-range="${d.id}" />
+              <input type="text" placeholder="ملاحظة عامة عن هذا البُعد..." value="${esc(entry.note || "")}" data-wheel-note="${d.id}" style="margin-top:6px;font-size:12.5px;" />
+              <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);">
+                <div style="display:flex;gap:6px;margin-bottom:6px;">
+                  <input type="text" id="wiAdd_${d.id}" placeholder="أضف خيارًا أو بندًا خاصًا تحت ${esc(d.name)}..." style="font-size:12.5px;padding:5px 8px;" />
+                  <button type="button" class="btn-sm btn-primary" data-wi-add="${d.id}">+ إضافة</button>
+                </div>
+                ${subHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        sWrap.querySelectorAll("[data-wheel-range]").forEach((r) => {
+          r.addEventListener("input", () => {
+            state.wheel[r.dataset.wheelRange].score = Number(r.value);
+            markDirty();
+            renderWheel();
+            renderMap();
+          });
+        });
+        sWrap.querySelectorAll("[data-wheel-note]").forEach((inp) => {
+          inp.addEventListener("input", () => {
+            state.wheel[inp.dataset.wheelNote].note = inp.value;
+            markDirty();
+          });
+        });
+        sWrap.querySelectorAll("[data-wi-add]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const dimId = btn.dataset.wiAdd;
+            const inp = document.getElementById("wiAdd_" + dimId);
+            const val = inp ? inp.value.trim() : "";
+            if (!val) return;
+            state.wheel[dimId].items = state.wheel[dimId].items || [];
+            state.wheel[dimId].items.push({ id: uid("wi"), text: val, done: false });
+            markDirty();
+            renderWheel();
+          });
+        });
+        sWrap.querySelectorAll("[data-wi-toggle]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const [dimId, id] = cb.dataset.wiToggle.split(":");
+            const it = (state.wheel[dimId].items || []).find((x) => x.id === id);
+            if (it) it.done = cb.checked;
+            markDirty();
+            renderWheel();
+          });
+        });
+        sWrap.querySelectorAll("[data-wi-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [dimId, id] = btn.dataset.wiEdit.split(":");
+            const it = (state.wheel[dimId].items || []).find((x) => x.id === id);
+            if (!it) return;
+            openEditModal("تعديل بند في عجلة التوازن", [
+              { name: "text", label: "النص", value: it.text }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              it.text = vals.text.trim();
+              markDirty();
+              renderWheel();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+        sWrap.querySelectorAll("[data-wi-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [dimId, id] = btn.dataset.wiDel.split(":");
+            state.wheel[dimId].items = (state.wheel[dimId].items || []).filter((x) => x.id !== id);
+            markDirty();
+            renderWheel();
+          });
+        });
+      }
+
+      /* ============ TAB 4: PLAN, QUARTERS & VISION BOARD ============ */
+      function addDays(dateObj, days) {
+        const d = new Date(dateObj.getTime());
+        d.setDate(d.getDate() + days);
+        return d;
+      }
+      function fmtDate(d) {
+        return d.toISOString().slice(0, 10);
+      }
+
+      function renderPlan() {
+        document.getElementById("planStartDate").value = state.planStartDate;
+        const base = new Date(state.planStartDate + "T00:00:00");
+        const qNames = ["الربع الأول (Q1)", "الربع الثاني (Q2)", "الربع الثالث (Q3)", "الربع الرابع (Q4)"];
+        const qCodes = ["Q1", "Q2", "Q3", "Q4"];
+        document.getElementById("quartersGrid").innerHTML = qCodes.map((qc, i) => {
+          const st = addDays(base, i * 84); // 12 weeks = 84 days
+          const en = addDays(st, 83);
+          const count = state.goals.filter((g) => g.quarter === qc).length;
+          return `
+            <div style="border:1px solid var(--border);border-top:4px solid var(--primary);border-radius:10px;padding:12px;background:var(--surface-2);">
+              <div style="font-weight:800;font-size:14px;">${qNames[i]}</div>
+              <div style="font-size:12px;color:var(--muted);margin:4px 0;">١٢ أسبوعًا: ${fmtDate(st)} ← ${fmtDate(en)}</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                <span class="badge badge-d2">${count} أهداف</span>
+                <span style="font-size:11px;color:var(--muted);">+ مراجعة واستعادة أداء</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Goals
+        document.getElementById("goalsList").innerHTML = state.goals.map((g) => `
+          <div style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--surface-2);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">${esc(g.text)}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                  <span class="badge badge-d2">${g.quarter}</span>
+                  <span class="badge">${esc(dimName(g.dim))}</span>
+                  ${g.kr ? `<span> · KR: ${esc(g.kr)}</span>` : ""}
+                </div>
+              </div>
+              <div style="display:flex;gap:4px;">
+                <button type="button" class="btn-xs" data-edit-goal="${g.id}" title="تعديل">✎</button>
+                <button type="button" class="btn-xs btn-danger" data-del-goal="${g.id}" title="حذف">✕</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+              <input type="range" min="0" max="100" value="${Number(g.progress || 0)}" data-prog-goal="${g.id}" />
+              <span class="badge" style="min-width:46px;justify-content:center;">${Number(g.progress || 0)}%</span>
+            </div>
+          </div>
+        `).join("") || `<div style="font-size:13px;color:var(--muted);">لا توجد أهداف بعد — أضف هدفك الأول بصيغة «محتاج...».</div>`;
+
+        document.querySelectorAll("[data-del-goal]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.goals = state.goals.filter((x) => x.id !== b.dataset.delGoal);
+            markDirty();
+            renderPlan();
+            renderMap();
+          });
+        });
+        document.querySelectorAll("[data-edit-goal]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const g = state.goals.find((x) => x.id === b.dataset.editGoal);
+            if (!g) return;
+            openEditModal("تعديل الهدف", [
+              { name: "text", label: "الهدف", value: g.text },
+              { name: "dim", label: "الجانب", type: "select", value: g.dim, options: DIMENSIONS.map((d) => ({ value: d.id, label: d.name })) },
+              { name: "quarter", label: "الربع", type: "select", value: g.quarter, options: ["Q1","Q2","Q3","Q4"].map((q) => ({ value: q, label: q })) },
+              { name: "kr", label: "مقياس النجاح (KR)", value: g.kr || "" }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              g.text = vals.text.trim();
+              g.dim = vals.dim;
+              g.quarter = vals.quarter;
+              g.kr = vals.kr.trim();
+              markDirty();
+              renderPlan();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+        document.querySelectorAll("[data-prog-goal]").forEach((r) => {
+          r.addEventListener("input", () => {
+            const g = state.goals.find((x) => x.id === r.dataset.progGoal);
+            if (g) g.progress = Number(r.value);
+            markDirty();
+            renderPlan();
+          });
+        });
+
+        // Mandatory tasks
+        document.getElementById("mandList").innerHTML = state.mandatory.map((m) => `
+          <div class="item-row">
+            <label style="display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer;flex:1;color:var(--text);">
+              <input type="checkbox" data-toggle-mand="${m.id}" ${m.done ? "checked" : ""} />
+              <span style="${m.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${esc(m.text)}</span>
+              ${m.date ? `<span class="badge badge-d3">${esc(m.date)}</span>` : ""}
+            </label>
+            <button type="button" class="btn-xs" data-edit-mand="${m.id}" title="تعديل">✎</button>
+            <button type="button" class="btn-xs btn-danger" data-del-mand="${m.id}" title="حذف">✕</button>
+          </div>
+        `).join("") || `<div style="font-size:13px;color:var(--muted);">لا توجد مهام ثابتة مسجلة.</div>`;
+
+        document.querySelectorAll("[data-toggle-mand]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const m = state.mandatory.find((x) => x.id === cb.dataset.toggleMand);
+            if (m) m.done = cb.checked;
+            markDirty();
+            renderPlan();
+          });
+        });
+        document.querySelectorAll("[data-del-mand]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.mandatory = state.mandatory.filter((x) => x.id !== b.dataset.delMand);
+            markDirty();
+            renderPlan();
+          });
+        });
+        document.querySelectorAll("[data-edit-mand]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const m = state.mandatory.find((x) => x.id === b.dataset.editMand);
+            if (!m) return;
+            openEditModal("تعديل المهمة الثابتة", [
+              { name: "text", label: "المهمة / الالتزام", value: m.text },
+              { name: "date", label: "الموعد", type: "date", value: m.date || "" }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              m.text = vals.text.trim();
+              m.date = vals.date;
+              markDirty();
+              renderPlan();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+
+        // Vision Board
+        document.getElementById("visionGrid").innerHTML = state.vision.map((v) => `
+          <div class="vision-tile" style="background:linear-gradient(145deg, ${v.color}, ${v.color}cc);">
+            <button type="button" class="vision-del" data-del-vision="${v.id}" title="حذف">✕</button>
+            <button type="button" class="vision-del" style="left:32px;" data-edit-vision="${v.id}" title="تعديل">✎</button>
+            <div class="emoji">${esc(v.emoji)}</div>
+            <div class="v-title">${esc(v.title)}</div>
+            <div class="v-cat">${esc(dimName(v.cat))}</div>
+          </div>
+        `).join("") || `<div style="font-size:13px;color:var(--muted);">أضف بطاقات لأحلامك وأهدافك.</div>`;
+
+        document.querySelectorAll("[data-del-vision]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.vision = state.vision.filter((x) => x.id !== b.dataset.delVision);
+            markDirty();
+            renderPlan();
+          });
+        });
+        document.querySelectorAll("[data-edit-vision]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const v = state.vision.find((x) => x.id === b.dataset.editVision);
+            if (!v) return;
+            openEditModal("تعديل بطاقة في لوحة الأحلام", [
+              { name: "emoji", label: "الرمز", value: v.emoji },
+              { name: "title", label: "عنوان الحلم / الهدف", value: v.title },
+              { name: "cat", label: "الجانب", type: "select", value: v.cat, options: DIMENSIONS.map((d) => ({ value: d.id, label: d.name })) },
+              { name: "color", label: "اللون", type: "select", value: v.color, options: [
+                { value: "#0f766e", label: "أخضر زمردي" },
+                { value: "#0284c7", label: "أزرق سماوي" },
+                { value: "#d97706", label: "كهرماني" },
+                { value: "#7c3aed", label: "بنفسجي" },
+                { value: "#be123c", label: "عنابي" },
+                { value: "#334155", label: "رمادي داكن" }
+              ]}
+            ], (vals) => {
+              if (!vals.title.trim()) return;
+              v.emoji = vals.emoji.trim() || "🎯";
+              v.title = vals.title.trim();
+              v.cat = vals.cat;
+              v.color = vals.color;
+              markDirty();
+              renderPlan();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+      }
+
+      document.getElementById("planStartDate").addEventListener("change", (e) => {
+        if (e.target.value) {
+          state.planStartDate = e.target.value;
+          markDirty();
+          renderPlan();
+        }
+      });
+      document.getElementById("btnAddGoal").addEventListener("click", () => {
+        const text = document.getElementById("goalText").value.trim();
+        if (!text) return;
+        state.goals.push({
+          id: uid("gl"),
+          text,
+          dim: document.getElementById("goalDim").value,
+          quarter: document.getElementById("goalQuarter").value,
+          kr: document.getElementById("goalKR").value.trim(),
+          progress: 0
+        });
+        document.getElementById("goalText").value = "";
+        document.getElementById("goalKR").value = "";
+        markDirty();
+        renderPlan();
+        renderMap();
+        showToast("تمت إضافة الهدف لخطتك.");
+      });
+      document.getElementById("btnAddMand").addEventListener("click", () => {
+        const text = document.getElementById("mandText").value.trim();
+        if (!text) return;
+        state.mandatory.push({
+          id: uid("m"),
+          text,
+          date: document.getElementById("mandDate").value,
+          done: false
+        });
+        document.getElementById("mandText").value = "";
+        document.getElementById("mandDate").value = "";
+        markDirty();
+        renderPlan();
+      });
+      document.getElementById("btnAddVision").addEventListener("click", () => {
+        const title = document.getElementById("visionTitle").value.trim();
+        if (!title) return;
+        state.vision.push({
+          id: uid("v"),
+          emoji: document.getElementById("visionEmoji").value.trim() || "🎯",
+          title,
+          cat: document.getElementById("visionCat").value,
+          color: document.getElementById("visionColor").value
+        });
+        document.getElementById("visionTitle").value = "";
+        markDirty();
+        renderPlan();
+      });
+
+      /* ============ TAB 5: PRIORITIES & GTD ============ */
+      function renderGtdWizard() {
+        const box = document.getElementById("gtdWizardBox");
+        if (gtdStep === 0) {
+          box.innerHTML = `
+            <div style="font-weight:700;margin-bottom:8px;">السؤال ١: هل هذه الفكرة/الطلب قابلة للتنفيذ الآن أو لاحقًا؟</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary btn-sm" id="gtdYesAction">نعم، قابلة للتنفيذ ←</button>
+              <button type="button" class="btn-sm" data-gtd-end="حذف (Trash)">لا — احذفها</button>
+              <button type="button" class="btn-sm" data-gtd-end="احتضان للمستقبل (Incubate)">لا — احتضنها</button>
+              <button type="button" class="btn-sm" data-gtd-end="أرشفة مرجعية (Archive)">لا — أرشفها</button>
+            </div>
+          `;
+        } else if (gtdStep === 1) {
+          box.innerHTML = `
+            <div style="font-weight:700;margin-bottom:8px;">السؤال ٢: هل تستغرق أقل من أو تساوي دقيقتين (قاعدة الدقيقتين)؟</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary btn-sm" data-gtd-end="نفّذها فورًا (≤ دقيقتين)">نعم — نفّذها فورًا</button>
+              <button type="button" class="btn-sm" id="gtdMore2">لا، تأخذ أكثر من دقيقتين ←</button>
+              <button type="button" class="btn-sm" id="gtdBack">رجوع</button>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div style="font-weight:700;margin-bottom:8px;">السؤال ٣: هل يمكن تفويضها لشخص آخر؟</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-sm btn-accent" data-gtd-end="تفويض (Delegate)" data-send-quad="C">نعم — فوّضها (المربع ج)</button>
+              <button type="button" class="btn-sm btn-primary" data-gtd-end="جدولة في المهام (Schedule)" data-send-quad="B">لا — جدولها (المربع ب)</button>
+              <button type="button" class="btn-sm" id="gtdBack">رجوع</button>
+            </div>
+          `;
+        }
+
+        const yesBtn = document.getElementById("gtdYesAction");
+        if (yesBtn) yesBtn.addEventListener("click", () => { gtdStep = 1; renderGtdWizard(); });
+        const moreBtn = document.getElementById("gtdMore2");
+        if (moreBtn) moreBtn.addEventListener("click", () => { gtdStep = 2; renderGtdWizard(); });
+        const backBtn = document.getElementById("gtdBack");
+        if (backBtn) backBtn.addEventListener("click", () => { gtdStep = 0; renderGtdWizard(); });
+
+        box.querySelectorAll("[data-gtd-end]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const inp = document.getElementById("gtdInput");
+            const text = inp.value.trim();
+            if (!text) { showToast("اكتب الفكرة أولًا قبل تصنيفها."); return; }
+            const decision = btn.dataset.gtdEnd;
+            state.gtdLog.unshift({ id: uid("gtd"), text, decision, at: new Date().toLocaleDateString("ar-SA") });
+            if (btn.dataset.sendQuad) {
+              state.eisenhower.push({ id: uid("e"), text, quad: btn.dataset.sendQuad, done: false });
+            }
+            inp.value = "";
+            gtdStep = 0;
+            markDirty();
+            renderPriorities();
+            showToast(`تم التصنيف: ${decision}`);
+          });
+        });
+      }
+
+      function renderPriorities() {
+        renderGtdWizard();
+
+        // Notes
+        document.getElementById("notesList").innerHTML = state.notes.map((n) => `
+          <div class="item-row" style="background:#fffbeb;border-color:#fde68a;">
+            <span>${esc(n.text)}</span>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn-xs" data-edit-note="${n.id}" title="تعديل">✎</button>
+              <button type="button" class="btn-xs btn-danger" data-del-note="${n.id}" title="حذف">✕</button>
+            </div>
+          </div>
+        `).join("") || `<div style="font-size:12.5px;color:var(--muted);">المفكرة فارغة.</div>`;
+        document.querySelectorAll("[data-del-note]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.notes = state.notes.filter((x) => x.id !== b.dataset.delNote);
+            markDirty();
+            renderPriorities();
+          });
+        });
+        document.querySelectorAll("[data-edit-note]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const n = state.notes.find((x) => x.id === b.dataset.editNote);
+            if (!n) return;
+            openEditModal("تعديل الملاحظة السريعة", [
+              { name: "text", label: "الفكرة / الملاحظة", value: n.text }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              n.text = vals.text.trim();
+              markDirty();
+              renderPriorities();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+
+        // Eisenhower
+        const quads = [
+          { code: "A", cls: "quad-A", title: "أ — مهم وعاجل", sub: "افعل الآن (الطوارئ / الدوام)" },
+          { code: "B", cls: "quad-B", title: "ب — مهم وغير عاجل ⭐", sub: "الساعات الذهبية — الأهم لبناء مستقبلك" },
+          { code: "C", cls: "quad-C", title: "ج — غير مهم وعاجل", sub: "فوّضه أو قلّصه" },
+          { code: "D", cls: "quad-D", title: "د — غير مهم وغير عاجل", sub: "احذفه أو اجعله ترفيهًا مقصودًا محدودًا" }
+        ];
+        document.getElementById("eisenGrid").innerHTML = quads.map((q) => {
+          const items = state.eisenhower.filter((e) => e.quad === q.code);
+          return `
+            <div class="quad ${q.cls}">
+              <div class="quad-title"><span>${q.title}</span><span class="badge">${items.length}</span></div>
+              <div class="quad-sub">${q.sub}</div>
+              ${items.map((it) => `
+                <div class="item-row" style="background:#fff;">
+                  <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;flex:1;color:var(--text);">
+                    <input type="checkbox" data-toggle-eisen="${it.id}" ${it.done ? "checked" : ""} />
+                    <span style="${it.done ? "text-decoration:line-through;color:var(--muted);" : ""}">${esc(it.text)}</span>
+                  </label>
+                  <button type="button" class="btn-xs" data-edit-eisen="${it.id}" title="تعديل">✎</button>
+                  <button type="button" class="btn-xs btn-danger" data-del-eisen="${it.id}" title="حذف">✕</button>
+                </div>
+              `).join("") || `<div style="font-size:12px;color:var(--muted);">فارغ</div>`}
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll("[data-toggle-eisen]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const it = state.eisenhower.find((x) => x.id === cb.dataset.toggleEisen);
+            if (it) it.done = cb.checked;
+            markDirty();
+            renderPriorities();
+          });
+        });
+        document.querySelectorAll("[data-del-eisen]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.eisenhower = state.eisenhower.filter((x) => x.id !== b.dataset.delEisen);
+            markDirty();
+            renderPriorities();
+          });
+        });
+        document.querySelectorAll("[data-edit-eisen]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const it = state.eisenhower.find((x) => x.id === b.dataset.editEisen);
+            if (!it) return;
+            openEditModal("تعديل مهمة في مصفوفة أيزنهاور", [
+              { name: "text", label: "المهمة", value: it.text },
+              { name: "quad", label: "المربع", type: "select", value: it.quad, options: [
+                { value: "B", label: "ب — مهم وغير عاجل" },
+                { value: "A", label: "أ — مهم وعاجل" },
+                { value: "C", label: "ج — غير مهم وعاجل" },
+                { value: "D", label: "د — غير مهم وغير عاجل" }
+              ]}
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              it.text = vals.text.trim();
+              it.quad = vals.quad;
+              markDirty();
+              renderPriorities();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+
+        // GTD Log
+        document.getElementById("gtdLogList").innerHTML = state.gtdLog.map((g) => `
+          <div class="item-row">
+            <div><strong>${esc(g.text)}</strong> <span class="badge badge-d1">${esc(g.decision)}</span></div>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn-xs" data-edit-gtd="${g.id}" title="تعديل">✎</button>
+              <button type="button" class="btn-xs btn-danger" data-del-gtd="${g.id}" title="حذف">✕</button>
+            </div>
+          </div>
+        `).join("") || `<div style="font-size:12.5px;color:var(--muted);">لم يتم تصنيف أي مستجدات بعد.</div>`;
+        document.querySelectorAll("[data-del-gtd]").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.gtdLog = state.gtdLog.filter((x) => x.id !== b.dataset.delGtd);
+            markDirty();
+            renderPriorities();
+          });
+        });
+        document.querySelectorAll("[data-edit-gtd]").forEach((b) => {
+          b.addEventListener("click", () => {
+            const g = state.gtdLog.find((x) => x.id === b.dataset.editGtd);
+            if (!g) return;
+            openEditModal("تعديل بند في سجل GTD", [
+              { name: "text", label: "النص", value: g.text },
+              { name: "decision", label: "القرار", value: g.decision }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              g.text = vals.text.trim();
+              g.decision = vals.decision.trim() || g.decision;
+              markDirty();
+              renderPriorities();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+      }
+
+      document.getElementById("btnAddNote").addEventListener("click", () => {
+        const text = document.getElementById("noteInput").value.trim();
+        if (!text) return;
+        state.notes.unshift({ id: uid("n"), text });
+        document.getElementById("noteInput").value = "";
+        markDirty();
+        renderPriorities();
+      });
+      document.getElementById("btnAddEisen").addEventListener("click", () => {
+        const text = document.getElementById("eisenText").value.trim();
+        if (!text) return;
+        state.eisenhower.push({ id: uid("e"), text, quad: document.getElementById("eisenQuad").value, done: false });
+        document.getElementById("eisenText").value = "";
+        markDirty();
+        renderPriorities();
+      });
+
+      /* ============ TAB 6: DAY BLOCKING & FOCUS ============ */
+      function parseMins(hhmm) {
+        const [h, m] = (hhmm || "00:00").split(":").map(Number);
+        return (h || 0) * 60 + (m || 0);
+      }
+      function blockDurationMins(start, end) {
+        let diff = parseMins(end) - parseMins(start);
+        if (diff <= 0) diff += 1440;
+        return diff;
+      }
+
+      function renderDay() {
+        // Distraction checklist
+        document.getElementById("distractionList").innerHTML = DISTRACTION_ITEMS.map((item) => {
+          const checked = !!state.distractions[item.id];
+          return `
+            <div class="item-row">
+              <label style="display:inline-flex;align-items:center;gap:8px;margin:0;cursor:pointer;color:var(--text);">
+                <input type="checkbox" data-dist-id="${item.id}" ${checked ? "checked" : ""} />
+                <span style="${checked ? "text-decoration:line-through;color:var(--muted);" : ""}">${esc(item.text)}</span>
+              </label>
+            </div>
+          `;
+        }).join("");
+        document.querySelectorAll("[data-dist-id]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            state.distractions[cb.dataset.distId] = cb.checked;
+            markDirty();
+            renderDay();
+          });
+        });
+
+        // Day blocks table
+        let totalMins = 0;
+        const rows = state.dayBlocks.slice().sort((a, b) => parseMins(a.start) - parseMins(b.start)).map((b) => {
+          const dur = blockDurationMins(b.start, b.end);
+          totalMins += dur;
+          const hrs = (dur / 60).toFixed(dur % 60 === 0 ? 0 : 1);
+          return `
+            <tr>
+              <td>${esc(b.start)}</td>
+              <td>${esc(b.end)}</td>
+              <td>${hrs} س</td>
+              <td><strong>${esc(b.title)}</strong></td>
+              <td><span class="badge">${esc(b.cat)}</span></td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn-xs" data-edit-blk="${b.id}" title="تعديل">✎</button>
+                <button type="button" class="btn-xs btn-danger" data-del-blk="${b.id}" title="حذف">✕</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+        document.getElementById("dayBlocksBody").innerHTML = rows || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">لا توجد كتل زمنية بعد</td></tr>`;
+        const totalHrs = (totalMins / 60).toFixed(1).replace(/\.0$/, "");
+        document.getElementById("dayHoursBadge").textContent = `الموزّع: ${totalHrs} ساعة / 24`;
+
+        document.querySelectorAll("[data-del-blk]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.dayBlocks = state.dayBlocks.filter((x) => x.id !== btn.dataset.delBlk);
+            markDirty();
+            renderDay();
+          });
+        });
+        document.querySelectorAll("[data-edit-blk]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const b = state.dayBlocks.find((x) => x.id === btn.dataset.editBlk);
+            if (!b) return;
+            openEditModal("تعديل الكتلة الزمنية", [
+              { name: "start", label: "من", type: "time", value: b.start },
+              { name: "end", label: "إلى", type: "time", value: b.end },
+              { name: "title", label: "النشاط", value: b.title },
+              { name: "cat", label: "التصنيف", type: "select", value: b.cat, options: [
+                { value: "نمو وتطوير", label: "نمو وتطوير (ب)" },
+                { value: "روحي", label: "روحي" },
+                { value: "عمل أساسي", label: "عمل أساسي (أ)" },
+                { value: "صحة ورياضة", label: "صحة ورياضة" },
+                { value: "علاقات وأسرة", label: "علاقات وأسرة" },
+                { value: "راحة ونوم", label: "راحة ونوم" }
+              ]}
+            ], (vals) => {
+              if (!vals.title.trim()) return;
+              b.start = vals.start;
+              b.end = vals.end;
+              b.title = vals.title.trim();
+              b.cat = vals.cat;
+              markDirty();
+              renderDay();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+      }
+
+      document.getElementById("btnAddBlock").addEventListener("click", () => {
+        const title = document.getElementById("blkTitle").value.trim();
+        if (!title) return;
+        state.dayBlocks.push({
+          id: uid("b"),
+          start: document.getElementById("blkStart").value,
+          end: document.getElementById("blkEnd").value,
+          title,
+          cat: document.getElementById("blkCat").value
+        });
+        document.getElementById("blkTitle").value = "";
+        markDirty();
+        renderDay();
+      });
+
+      // Timer logic
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = 528;
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          setTimeout(() => { osc.stop(); ctx.close(); }, 450);
+        } catch (e) { /* silent fallback */ }
+      }
+
+      function updateTimerView() {
+        const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+        const s = String(timerSeconds % 60).padStart(2, "0");
+        document.getElementById("timerDisplay").textContent = `${m}:${s}`;
+      }
+
+      function setTimerMode(mode) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        activeTimerMode = mode;
+        if (mode === "pomo") {
+          timerSeconds = 25 * 60;
+          document.getElementById("timerLabel").textContent = "وضع التركيز العميق — تجاوز أول ٢٠ دقيقة لتدخل حالة التدفق.";
+        } else if (mode === "break") {
+          timerSeconds = 5 * 60;
+          document.getElementById("timerLabel").textContent = "راحة قصيرة — قف وتمدد بعيدًا عن الشاشة.";
+        } else {
+          timerSeconds = 10 * 60;
+          document.getElementById("timerLabel").textContent = "صمت وتأمل وامتنان — ١٠ دقائق بلا هاتف أو إشعارات.";
+        }
+        document.querySelectorAll("[data-timer-mode]").forEach((b) => {
+          b.classList.toggle("btn-primary", b.dataset.timerMode === mode);
+        });
+        updateTimerView();
+      }
+
+      document.querySelectorAll("[data-timer-mode]").forEach((b) => {
+        b.addEventListener("click", () => setTimerMode(b.dataset.timerMode));
+      });
+      document.getElementById("btnTimerStart").addEventListener("click", () => {
+        if (timerInterval) return;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds -= 1;
+            updateTimerView();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            playChime();
+            showToast("انتهت الجلسة! أحسنت الالتزام.");
+          }
+        }, 1000);
+      });
+      document.getElementById("btnTimerPause").addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      });
+      document.getElementById("btnTimerReset").addEventListener("click", () => setTimerMode(activeTimerMode));
+
+      /* ============ TAB 7: HABITS & KANBAN ============ */
+      function hasMissedTwice(daysMap) {
+        for (let d = 1; d < 30; d++) {
+          if (daysMap[d] === "miss" && daysMap[d + 1] === "miss") return true;
+        }
+        return false;
+      }
+
+      function renderHabits() {
+        // Multi-contract Accountability list
+        const cList = document.getElementById("contractsList");
+        const contracts = state.accountabilityContracts || [];
+        cList.innerHTML = contracts.map((c) => `
+          <div style="border:1px solid var(--border);border-right:4px solid var(--primary);border-radius:10px;padding:12px;background:var(--surface-2);">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+              <div>
+                <span class="badge badge-d2">${esc(c.partyType || "عقد مساءلة")}</span>
+                <span class="badge">${esc(dimName(c.dim || "general"))}</span>
+              </div>
+              <div class="no-print" style="display:flex;gap:4px;">
+                <button type="button" class="btn-xs" data-edit-contract="${c.id}" title="تعديل العقد">✎</button>
+                <button type="button" class="btn-xs btn-danger" data-del-contract="${c.id}" title="حذف العقد">✕</button>
+              </div>
+            </div>
+            <div style="font-weight:700;font-size:14px;margin-bottom:4px;">${esc(c.partner || "—")}</div>
+            <div style="font-size:12.5px;color:var(--muted);">
+              ${c.day ? `<div><strong>الموعد:</strong> ${esc(c.day)}</div>` : ""}
+              ${c.reward ? `<div><strong>المكافأة:</strong> ${esc(c.reward)}</div>` : ""}
+              ${c.penalty ? `<div><strong>العقاب/الإجراء:</strong> ${esc(c.penalty)}</div>` : ""}
+            </div>
+          </div>
+        `).join("") || `<div style="font-size:13px;color:var(--muted);">لا توجد عقود مساءلة بعد — أضف عقدك الأول أعلاه.</div>`;
+
+        cList.querySelectorAll("[data-edit-contract]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = state.accountabilityContracts.find((x) => x.id === btn.dataset.editContract);
+            if (!c) return;
+            openEditModal("تعديل عقد المساءلة", [
+              { name: "dim", label: "الجانب المرتبط", type: "select", value: c.dim || "general", options: [{ value: "general", label: "عام (كل الجوانب)" }].concat(DIMENSIONS.map((d) => ({ value: d.id, label: d.name }))) },
+              { name: "partyType", label: "نوع العقد / الطرف", type: "select", value: c.partyType || "عقد مع نفسي", options: [
+                { value: "عقد مع نفسي", label: "عقد مع نفسي" },
+                { value: "عقد مع صديق / شريك نجاح", label: "عقد مع صديق / شريك نجاح" },
+                { value: "عقد مع البنك / التزام مالي", label: "عقد مع البنك / التزام مالي" },
+                { value: "عقد مع مجموعة مساءلة", label: "عقد مع مجموعة مساءلة" },
+                { value: "عقد مهني / دراسي", label: "عقد مهني / دراسي" },
+                { value: "أخرى", label: "أخرى" }
+              ]},
+              { name: "partner", label: "اسم الطرف / تفاصيل الالتزام", value: c.partner || "" },
+              { name: "day", label: "موعد المراجعة / التقرير", value: c.day || "" },
+              { name: "reward", label: "المكافأة عند الالتزام", value: c.reward || "" },
+              { name: "penalty", label: "العقاب / الإجراء عند الإخلال", value: c.penalty || "" }
+            ], (vals) => {
+              if (!vals.partner.trim()) return;
+              c.dim = vals.dim;
+              c.partyType = vals.partyType;
+              c.partner = vals.partner.trim();
+              c.day = vals.day.trim();
+              c.reward = vals.reward.trim();
+              c.penalty = vals.penalty.trim();
+              markDirty();
+              renderHabits();
+              showToast("تم تحديث عقد المساءلة.");
+            });
+          });
+        });
+        cList.querySelectorAll("[data-del-contract]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.accountabilityContracts = state.accountabilityContracts.filter((x) => x.id !== btn.dataset.delContract);
+            markDirty();
+            renderHabits();
+          });
+        });
+
+        // Tracker grid
+        const days = Array.from({ length: 30 }, (_, i) => i + 1);
+        let html = `<thead><tr><th class="habit-name-cell">العادة</th>${days.map((d) => `<th>${d}</th>`).join("")}<th>إنجاز</th><th>حذف</th></tr></thead><tbody>`;
+        state.habits.forEach((h) => {
+          const dm = h.days || {};
+          const doneCnt = days.filter((d) => dm[d] === "done").length;
+          const warn = hasMissedTwice(dm);
+          html += `<tr>
+            <td class="habit-name-cell">
+              ${esc(h.name)}
+              <div style="font-size:10.5px;color:var(--muted);">${esc(dimName(h.dim))}</div>
+              ${warn ? `<span class="badge badge-red" style="margin-top:2px;">⚠ فائت يومين متتاليين!</span>` : ""}
+            </td>
+            ${days.map((d) => {
+              const st = dm[d] || "";
+              const label = st === "done" ? "✓" : st === "miss" ? "✗" : "";
+              return `<td><button type="button" class="h-cell ${st}" data-h-toggle="${h.id}:${d}">${label}</button></td>`;
+            }).join("")}
+            <td><strong>${doneCnt}/30</strong></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn-xs" data-h-edit="${h.id}" title="تعديل">✎</button>
+              <button type="button" class="btn-xs btn-danger" data-h-del="${h.id}" title="حذف">✕</button>
+            </td>
+          </tr>`;
+        });
+        html += `</tbody>`;
+        document.getElementById("habitTrackerTable").innerHTML = html;
+
+        document.querySelectorAll("[data-h-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [hid, dayStr] = btn.dataset.hToggle.split(":");
+            const h = state.habits.find((x) => x.id === hid);
+            if (!h) return;
+            h.days = h.days || {};
+            const cur = h.days[dayStr] || "";
+            const next = cur === "" ? "done" : cur === "done" ? "miss" : "";
+            if (next) h.days[dayStr] = next;
+            else delete h.days[dayStr];
+            markDirty();
+            renderHabits();
+          });
+        });
+        document.querySelectorAll("[data-h-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.habits = state.habits.filter((x) => x.id !== btn.dataset.hDel);
+            markDirty();
+            renderHabits();
+          });
+        });
+        document.querySelectorAll("[data-h-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const h = state.habits.find((x) => x.id === btn.dataset.hEdit);
+            if (!h) return;
+            openEditModal("تعديل العادة", [
+              { name: "name", label: "اسم العادة", value: h.name },
+              { name: "dim", label: "الجانب", type: "select", value: h.dim, options: DIMENSIONS.map((d) => ({ value: d.id, label: d.name })) }
+            ], (vals) => {
+              if (!vals.name.trim()) return;
+              h.name = vals.name.trim();
+              h.dim = vals.dim;
+              markDirty();
+              renderHabits();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+
+        // Kanban
+        const filterVal = document.getElementById("kanbanFilter").value;
+        const cols = [
+          { id: "backlog", title: "الأفكار / الانتظار" },
+          { id: "todo", title: "للتنفيذ" },
+          { id: "inprogress", title: "قيد التنفيذ" },
+          { id: "done", title: "مكتمل ✓" }
+        ];
+        document.getElementById("kanbanGrid").innerHTML = cols.map((col, idx) => {
+          const cards = state.kanban.filter((k) => k.col === col.id && (filterVal === "all" || k.dim === filterVal));
+          return `
+            <div class="k-col">
+              <div class="k-head"><span>${col.title}</span><span class="badge">${cards.length}</span></div>
+              ${cards.map((c) => `
+                <div class="k-card">
+                  <div style="font-weight:600;margin-bottom:6px;">${esc(c.text)}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                    <span class="badge">${esc(dimName(c.dim))}</span>
+                    <div style="display:flex;gap:3px;">
+                      ${idx > 0 ? `<button type="button" class="btn-xs" data-k-move="${c.id}:${cols[idx - 1].id}" title="رجوع">→</button>` : ""}
+                      ${idx < cols.length - 1 ? `<button type="button" class="btn-xs btn-primary" data-k-move="${c.id}:${cols[idx + 1].id}" title="تقدم">←</button>` : ""}
+                      <button type="button" class="btn-xs" data-k-edit="${c.id}" title="تعديل">✎</button>
+                      <button type="button" class="btn-xs btn-danger" data-k-del="${c.id}" title="حذف">✕</button>
+                    </div>
+                  </div>
+                </div>
+              `).join("") || `<div style="font-size:12px;color:var(--muted);text-align:center;padding:12px;">فارغ</div>`}
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll("[data-k-move]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const [id, target] = btn.dataset.kMove.split(":");
+            const c = state.kanban.find((x) => x.id === id);
+            if (c) c.col = target;
+            markDirty();
+            renderHabits();
+          });
+        });
+        document.querySelectorAll("[data-k-del]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.kanban = state.kanban.filter((x) => x.id !== btn.dataset.kDel);
+            markDirty();
+            renderHabits();
+          });
+        });
+        document.querySelectorAll("[data-k-edit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = state.kanban.find((x) => x.id === btn.dataset.kEdit);
+            if (!c) return;
+            openEditModal("تعديل بطاقة كانبان", [
+              { name: "text", label: "نص البطاقة", value: c.text },
+              { name: "dim", label: "الجانب", type: "select", value: c.dim, options: DIMENSIONS.map((d) => ({ value: d.id, label: d.name })) }
+            ], (vals) => {
+              if (!vals.text.trim()) return;
+              c.text = vals.text.trim();
+              c.dim = vals.dim;
+              markDirty();
+              renderHabits();
+              showToast("تم حفظ التعديل.");
+            });
+          });
+        });
+      }
+
+      document.getElementById("btnAddHabit").addEventListener("click", () => {
+        const name = document.getElementById("habitInput").value.trim();
+        if (!name) return;
+        state.habits.push({ id: uid("h"), name, dim: document.getElementById("habitDim").value, days: {} });
+        document.getElementById("habitInput").value = "";
+        markDirty();
+        renderHabits();
+      });
+      document.getElementById("btnPrintHabits").addEventListener("click", () => window.print());
+      document.getElementById("btnAddKanban").addEventListener("click", () => {
+        const text = document.getElementById("kanbanInput").value.trim();
+        if (!text) return;
+        state.kanban.push({ id: uid("k"), text, dim: document.getElementById("kanbanDim").value, col: "backlog" });
+        document.getElementById("kanbanInput").value = "";
+        markDirty();
+        renderHabits();
+      });
+      document.getElementById("kanbanFilter").addEventListener("change", renderHabits);
+      document.getElementById("btnAddContract").addEventListener("click", () => {
+        const partner = document.getElementById("accPartner").value.trim();
+        if (!partner) { showToast("اكتب اسم الطرف أو تفاصيل الالتزام أولًا."); return; }
+        state.accountabilityContracts = state.accountabilityContracts || [];
+        state.accountabilityContracts.push({
+          id: uid("ac"),
+          dim: document.getElementById("accDim").value,
+          partyType: document.getElementById("accPartyType").value,
+          partner,
+          day: document.getElementById("accDay").value.trim(),
+          reward: document.getElementById("accReward").value.trim(),
+          penalty: document.getElementById("accPenalty").value.trim()
+        });
+        document.getElementById("accPartner").value = "";
+        document.getElementById("accDay").value = "";
+        document.getElementById("accReward").value = "";
+        document.getElementById("accPenalty").value = "";
+        markDirty();
+        renderHabits();
+        showToast("تمت إضافة عقد المساءلة.");
+      });
+
+      /* ============ INIT ============ */
+      function renderAll() {
+        renderMap();
+        renderIkigai();
+        renderWheel();
+        renderPlan();
+        renderPriorities();
+        renderDay();
+        renderHabits();
+      }
+
+      document.querySelectorAll("#tab-intro [data-goto-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.gotoTab));
+      });
+
+      populateDimensionSelects();
+      renderAll();
+      updateTimerView();
+
+      /* ============ PWA INSTALL & OFFLINE SERVICE WORKER ============ */
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById("btnInstallApp");
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.style.display = "inline-flex";
+      });
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) {
+            showToast("لتثبيت التطبيق: من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية».");
+            return;
+          }
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              showToast("تم تثبيت التطبيق على جهازك بنجاح!");
+            }
+          } catch (err) {}
+          deferredInstallPrompt = null;
+          installBtn.style.display = "none";
+        });
+      }
+      window.addEventListener("appinstalled", () => {
+        if (installBtn) installBtn.style.display = "none";
+        showToast("أصبح التطبيق مثبتًا على شاشة جهازك ويعمل أوفلاين!");
+      });
+    })();
+  </script>
+</body>
+</html>
